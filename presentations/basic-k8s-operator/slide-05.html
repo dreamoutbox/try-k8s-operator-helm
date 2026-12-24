@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Creating a Basic Kubernetes Operator — Slide 5</title>
+<link rel="stylesheet" href="shared.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.13.0/styles/github-dark.min.css">
+</head>
+<body data-slide="5" data-total="11"
+      data-prev="slide-04.html"
+      data-next="slide-06.html"
+      data-first="slide-01.html" data-last="slide-11.html">
+
+  <div class="slide">
+    <p class="kicker">Step 2 — API Schema</p>
+    <h2>Define Spec &amp; Status in Go</h2>
+    <div class="code-block">
+      <div class="code-label">api/v1alpha1/myapp_types.go</div>
+      <pre><code class="language-go">type MyAppSpec struct {
+    // +kubebuilder:validation:Minimum=1
+    // +kubebuilder:default=1
+    Replicas int32 `json:"replicas"`
+
+    // +kubebuilder:validation:MinLength=1
+    // +kubebuilder:validation:Required
+    Image string `json:"image"`
+}
+
+type MyAppStatus struct {
+    ReadyReplicas int32              `json:"readyReplicas,omitempty"`
+    Conditions    []metav1.Condition `json:"conditions,omitempty"`
+}</code></pre>
+    </div>
+    <p class="subtitle">Use <code>+kubebuilder:validation:*</code> markers so the API server rejects bad YAML before your controller runs.</p>
+  </div>
+
+  <nav class="slide-nav">
+    <a class="nav-btn prev" href="slide-04.html">‹</a>
+    <span class="slide-counter">5 / 11</span>
+    <a class="nav-btn next" href="slide-06.html">›</a>
+  </nav>
+
+  <script src="shared.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.13.0/highlight.min.js"></script>
+  <script>hljs.highlightAll();</script>
+</body>
+</html>

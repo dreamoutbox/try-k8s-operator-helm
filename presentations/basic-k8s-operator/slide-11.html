@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Creating a Basic Kubernetes Operator — Slide 11</title>
+<link rel="stylesheet" href="shared.css">
+</head>
+<body data-slide="11" data-total="11"
+      data-prev="slide-10.html"
+      data-next=""
+      data-first="slide-01.html" data-last="slide-11.html">
+
+  <div class="slide">
+    <p class="kicker">Summary</p>
+    <h2>Key Takeaways</h2>
+    <ul class="points">
+      <li>An operator is just a <strong>CRD</strong> + a <strong>reconcile loop</strong></li>
+      <li>Always keep <code>Reconcile()</code> <strong>idempotent</strong> — expect repeated calls</li>
+      <li>Use <code>SetControllerReference</code> + <code>Owns()</code> for drift recovery and cleanup</li>
+      <li>Validate inputs with CRD markers and expose health via <code>.status</code> and conditions</li>
+      <li>Iterate quickly with <code>envtest</code> and <code>go run</code> before packaging with Docker and Helm</li>
+    </ul>
+  </div>
+
+  <nav class="slide-nav">
+    <a class="nav-btn prev" href="slide-10.html">‹</a>
+    <span class="slide-counter">11 / 11</span>
+    <a class="nav-btn next" href="#" aria-disabled="true">›</a>
+  </nav>
+
+  <script src="shared.js"></script>
+</body>
+</html>

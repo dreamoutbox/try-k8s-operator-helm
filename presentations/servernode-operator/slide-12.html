@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>servernode-operator — Slide 12</title>
+<link rel="stylesheet" href="shared.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.13.0/styles/github-dark.min.css">
+</head>
+<body data-slide="12" data-total="12"
+      data-prev="slide-11.html"
+      data-next=""
+      data-first="slide-01.html" data-last="slide-12.html">
+
+  <div class="slide">
+    <p class="kicker">Cleanup &amp; Takeaways</p>
+    <h2>Tear Down Cleanly</h2>
+    <div class="code-block">
+      <div class="code-label">bash</div>
+      <pre><code class="language-bash">kubectl delete -f config/samples/apps_v1alpha1_servernodecluster.yaml
+kubectl delete pvc -l app.kubernetes.io/instance=servernodecluster-sample
+helm uninstall servernode-operator
+kubectl delete crd servernodeclusters.apps.yourdomain.dev</code></pre>
+    </div>
+    <ul class="points">
+      <li>Deleting the CR cascades to its owned <code>StatefulSet</code> and headless <code>Service</code></li>
+      <li>StatefulSet PVCs are retained by Kubernetes and deleted explicitly</li>
+      <li>Helm keeps CRDs in <code>crds/</code> on uninstall — remove them manually</li>
+    </ul>
+  </div>
+
+  <nav class="slide-nav">
+    <a class="nav-btn prev" href="slide-11.html">‹</a>
+    <span class="slide-counter">12 / 12</span>
+    <a class="nav-btn next" href="#" aria-disabled="true">›</a>
+  </nav>
+
+  <script src="shared.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.13.0/highlight.min.js"></script>
+  <script>hljs.highlightAll();</script>
+</body>
+</html>

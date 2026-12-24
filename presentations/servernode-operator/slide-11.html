@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>servernode-operator — Slide 11</title>
+<link rel="stylesheet" href="shared.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.13.0/styles/github-dark.min.css">
+</head>
+<body data-slide="11" data-total="12"
+      data-prev="slide-10.html"
+      data-next="slide-12.html"
+      data-first="slide-01.html" data-last="slide-12.html">
+
+  <div class="slide">
+    <p class="kicker">How to Run — Automation &amp; Dev</p>
+    <h2>One-Command Smoke Test &amp; Dev Loop</h2>
+    <div class="code-block">
+      <div class="code-label">bash</div>
+      <pre><code class="language-bash"># Full Kind lifecycle check (build, install, DNS, PVC, drift, invalid CR, cleanup)
+./scripts/smoke-test-kind.sh
+SKIP_BUILD=true ./scripts/smoke-test-kind.sh   # skip image rebuild
+
+# Daily development scripts
+./scripts/generate.sh   # regenerate CRD, RBAC, DeepCopy, sync chart/crds/
+./scripts/build.sh      # generate, fmt, vet, build bin/manager
+./scripts/test.sh       # unit &amp; envtest suite with coverage
+./scripts/lint.sh       # run golangci-lint
+helm lint ./chart</code></pre>
+    </div>
+  </div>
+
+  <nav class="slide-nav">
+    <a class="nav-btn prev" href="slide-10.html">‹</a>
+    <span class="slide-counter">11 / 12</span>
+    <a class="nav-btn next" href="slide-12.html">›</a>
+  </nav>
+
+  <script src="shared.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.13.0/highlight.min.js"></script>
+  <script>hljs.highlightAll();</script>
+</body>
+</html>

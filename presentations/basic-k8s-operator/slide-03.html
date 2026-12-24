@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Creating a Basic Kubernetes Operator — Slide 3</title>
+<link rel="stylesheet" href="shared.css">
+</head>
+<body data-slide="3" data-total="11"
+      data-prev="slide-02.html"
+      data-next="slide-04.html"
+      data-first="slide-01.html" data-last="slide-11.html">
+
+  <div class="slide">
+    <p class="kicker">Core Pattern</p>
+    <h2>The Reconciliation Loop</h2>
+    <ul class="points">
+      <li><strong>Observe:</strong> Fetch the custom resource and its owned child objects</li>
+      <li><strong>Validate:</strong> Reject or report invalid specs early before touching workloads</li>
+      <li><strong>Converge:</strong> Create, update, or patch child resources to match <code>.spec</code></li>
+      <li><strong>Report:</strong> Write observed state (ready count, phase, conditions) to <code>.status</code></li>
+      <li><strong>Requeue:</strong> Return an error or <code>RequeueAfter</code> only when retry is needed</li>
+    </ul>
+    <p class="subtitle">Reconcile must be <strong>idempotent</strong> — running it twice produces the exact same cluster state.</p>
+  </div>
+
+  <nav class="slide-nav">
+    <a class="nav-btn prev" href="slide-02.html">‹</a>
+    <span class="slide-counter">3 / 11</span>
+    <a class="nav-btn next" href="slide-04.html">›</a>
+  </nav>
+
+  <script src="shared.js"></script>
+</body>
+</html>

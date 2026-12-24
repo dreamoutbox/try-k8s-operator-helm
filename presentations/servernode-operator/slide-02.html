@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>servernode-operator — Slide 2</title>
+<link rel="stylesheet" href="shared.css">
+</head>
+<body data-slide="2" data-total="12"
+      data-prev="slide-01.html"
+      data-next="slide-03.html"
+      data-first="slide-01.html" data-last="slide-12.html">
+
+  <div class="slide">
+    <p class="kicker">Architecture</p>
+    <h2>Clear Split: Helm vs Operator</h2>
+    <div class="two-col">
+      <div>
+        <p class="kicker">Helm (./chart)</p>
+        <ul class="points">
+          <li>Installs the operator <code>Deployment</code></li>
+          <li>Provisions <code>ServiceAccount</code> &amp; RBAC</li>
+          <li>Ships leader-election <code>Role</code> / <code>RoleBinding</code></li>
+          <li>Installs CRD from <code>chart/crds/</code></li>
+        </ul>
+      </div>
+      <div>
+        <p class="kicker">Operator (Go / controller-runtime)</p>
+        <ul class="points">
+          <li>Watches <code>ServerNodeCluster</code> CRs</li>
+          <li>Owns headless <code>Service</code> (<code>clusterIP: None</code>)</li>
+          <li>Owns <code>StatefulSet</code> with per-pod PVCs</li>
+          <li>Attaches owner references for cascade delete</li>
+        </ul>
+      </div>
+    </div>
+    <p class="subtitle">Helm never templates workload resources owned by the operator.</p>
+  </div>
+
+  <nav class="slide-nav">
+    <a class="nav-btn prev" href="slide-01.html">‹</a>
+    <span class="slide-counter">2 / 12</span>
+    <a class="nav-btn next" href="slide-03.html">›</a>
+  </nav>
+
+  <script src="shared.js"></script>
+</body>
+</html>

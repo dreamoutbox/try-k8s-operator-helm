@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Creating a Basic Helm Chart — Slide 7</title>
+<link rel="stylesheet" href="shared.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.13.0/styles/github-dark.min.css">
+</head>
+<body data-slide="7" data-total="10"
+      data-prev="slide-06.html"
+      data-next="slide-08.html"
+      data-first="slide-01.html" data-last="slide-10.html">
+
+  <div class="slide">
+    <p class="kicker">Step 4 — Templates</p>
+    <h2>Parameterize a Manifest</h2>
+    <div class="code-block">
+      <div class="code-label">mychart/templates/deployment.yaml</div>
+      <pre><code class="language-yaml">apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Release.Name }}
+  namespace: {{ .Release.Namespace }}
+spec:
+  replicas: {{ .Values.replicaCount }}
+  selector:
+    matchLabels:
+      app: {{ .Release.Name }}
+  template:
+    metadata:
+      labels:
+        app: {{ .Release.Name }}
+    spec:
+      containers:
+        - name: app
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}</code></pre>
+    </div>
+  </div>
+
+  <nav class="slide-nav">
+    <a class="nav-btn prev" href="slide-06.html">‹</a>
+    <span class="slide-counter">7 / 10</span>
+    <a class="nav-btn next" href="slide-08.html">›</a>
+  </nav>
+
+  <script src="shared.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.13.0/highlight.min.js"></script>
+  <script>hljs.highlightAll();</script>
+</body>
+</html>

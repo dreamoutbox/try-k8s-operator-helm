@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>servernode-operator — Slide 8</title>
+<link rel="stylesheet" href="shared.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.13.0/styles/github-dark.min.css">
+</head>
+<body data-slide="8" data-total="12"
+      data-prev="slide-07.html"
+      data-next="slide-09.html"
+      data-first="slide-01.html" data-last="slide-12.html">
+
+  <div class="slide">
+    <p class="kicker">How to Run — Step 1</p>
+    <h2>Prerequisites, Cluster &amp; Operator Image</h2>
+    <p>Required tools: <code>Go 1.26+</code>, <code>Docker</code>, <code>Kind</code>, <code>kubectl</code>, and <code>Helm</code>.</p>
+    <div class="code-block">
+      <div class="code-label">bash</div>
+      <pre><code class="language-bash"># 1. Create a local Kind cluster (skip if "kind" already exists)
+kind create cluster
+
+# 2. Build the multi-stage operator image and load it into Kind
+./scripts/build-image.sh</code></pre>
+    </div>
+    <p class="subtitle">Multi-stage <code>Dockerfile</code> compiles on <code>golang:1.26</code> and runs on <code>distroless/static:nonroot</code>.</p>
+  </div>
+
+  <nav class="slide-nav">
+    <a class="nav-btn prev" href="slide-07.html">‹</a>
+    <span class="slide-counter">8 / 12</span>
+    <a class="nav-btn next" href="slide-09.html">›</a>
+  </nav>
+
+  <script src="shared.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.13.0/highlight.min.js"></script>
+  <script>hljs.highlightAll();</script>
+</body>
+</html>

@@ -33,14 +33,19 @@ kind create cluster
 ./scripts/build-image.sh
 ```
 
-3. Install the operator via Helm:
+3. Install the operator via Helm and wait for it to become ready. To restrict the operator to a single namespace, pass `--set watchNamespace=<namespace>`.
+
+Install the Helm chart:
 
 ```bash
 helm install servernode-operator ./chart
-kubectl rollout status deployment/servernode-operator --timeout=120s
 ```
 
-To restrict the operator to a single namespace, pass `--set watchNamespace=<namespace>`.
+Wait until the operator `Deployment` rollout completes:
+
+```bash
+kubectl rollout status deployment/servernode-operator --timeout=120s
+```
 
 4. Apply the sample `ServerNodeCluster` CR (`config/samples/apps_v1alpha1_servernodecluster.yaml`):
 
@@ -55,9 +60,21 @@ spec:
   storageSize: 1Gi
 ```
 
+Create the `ServerNodeCluster` custom resource:
+
 ```bash
 kubectl apply -f config/samples/apps_v1alpha1_servernodecluster.yaml
+```
+
+Wait until all StatefulSet pods are ready:
+
+```bash
 kubectl rollout status statefulset/servernodecluster-sample --timeout=180s
+```
+
+Inspect the custom resource and all operator-managed resources:
+
+```bash
 kubectl get servernodecluster,statefulset,service,pods,pvc
 ```
 
@@ -69,10 +86,27 @@ kubectl exec servernodecluster-sample-0 -- nslookup servernodecluster-sample-1.s
 
 6. Verify pod identity and PVC persistence across pod deletion:
 
+Write a sentinel file to pod `1`'s mounted PVC:
+
 ```bash
 kubectl exec servernodecluster-sample-1 -- sh -c 'echo hello > /var/lib/servernode/test.txt'
+```
+
+Delete pod `1` to trigger StatefulSet recreation:
+
+```bash
 kubectl delete pod servernodecluster-sample-1
+```
+
+Wait until the replacement pod `1` is ready:
+
+```bash
 kubectl rollout status statefulset/servernodecluster-sample --timeout=120s
+```
+
+Confirm the sentinel file persisted on the reattached PVC:
+
+```bash
 kubectl exec servernodecluster-sample-1 -- cat /var/lib/servernode/test.txt
 ```
 
@@ -126,15 +160,57 @@ kind delete cluster
 
 All common tasks live under `scripts/` (with shared helpers in `scripts/shared/` and sub-stages in `scripts/subs/<topic>/`):
 
+Regenerate CRDs, RBAC, DeepCopy code, and sync `chart/crds/`:
+
 ```bash
-./scripts/generate.sh        # Regenerate CRDs, RBAC, DeepCopy, and sync chart/crds/
-./scripts/build.sh           # Generate, fmt, vet, and build bin/manager
-./scripts/run.sh             # Run the operator locally against current kubeconfig
-./scripts/test.sh            # Run unit and envtest suite with coverage
-./scripts/lint.sh            # Run golangci-lint (also: fix, verify)
-./scripts/build-image.sh     # Build operator image and load into Kind
-./scripts/smoke-test-kind.sh # Full Helm + CR smoke test on Kind
+./scripts/generate.sh
+```
+
+Generate, format, vet, and build `bin/manager`:
+
+```bash
+./scripts/build.sh
+```
+
+Run the operator locally against the current kubeconfig:
+
+```bash
+./scripts/run.sh
+```
+
+Run the unit and envtest suite with coverage:
+
+```bash
+./scripts/test.sh
+```
+
+Run `golangci-lint` (also supports `fix` and `verify` args):
+
+```bash
+./scripts/lint.sh
+```
+
+Build the operator container image and load it into Kind:
+
+```bash
+./scripts/build-image.sh
+```
+
+Run the full Helm + CR smoke test on Kind:
+
+```bash
+./scripts/smoke-test-kind.sh
+```
+
+Validate Helm chart structure and templates:
+
+```bash
 helm lint ./chart
+```
+
+Render Helm chart manifests locally without installing:
+
+```bash
 helm template servernode-operator ./chart
 ```
 

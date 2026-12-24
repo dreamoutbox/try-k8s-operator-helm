@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>servernode-operator — Slide 10</title>
+<link rel="stylesheet" href="shared.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.13.0/styles/github-dark.min.css">
+</head>
+<body data-slide="10" data-total="12"
+      data-prev="slide-09.html"
+      data-next="slide-11.html"
+      data-first="slide-01.html" data-last="slide-12.html">
+
+  <div class="slide">
+    <p class="kicker">How to Run — Step 3</p>
+    <h2>Verify DNS Identity &amp; PVC Persistence</h2>
+    <div class="code-block">
+      <div class="code-label">bash</div>
+      <pre><code class="language-bash"># Check stable per-pod DNS: &lt;pod&gt;.&lt;svc&gt;.&lt;ns&gt;.svc.cluster.local
+kubectl exec servernodecluster-sample-0 -- \
+  nslookup servernodecluster-sample-1.servernodecluster-sample.default.svc.cluster.local
+
+# Write sentinel file to pod 1's mounted PVC
+kubectl exec servernodecluster-sample-1 -- sh -c 'echo hello &gt; /var/lib/servernode/test.txt'
+
+# Delete pod 1 to trigger StatefulSet recreation
+kubectl delete pod servernodecluster-sample-1
+
+# Wait until replacement pod 1 is ready
+kubectl rollout status statefulset/servernodecluster-sample --timeout=120s
+
+# Confirm the sentinel file persisted on the reattached PVC
+kubectl exec servernodecluster-sample-1 -- cat /var/lib/servernode/test.txt</code></pre>
+    </div>
+  </div>
+
+  <nav class="slide-nav">
+    <a class="nav-btn prev" href="slide-09.html">‹</a>
+    <span class="slide-counter">10 / 12</span>
+    <a class="nav-btn next" href="slide-11.html">›</a>
+  </nav>
+
+  <script src="shared.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.13.0/highlight.min.js"></script>
+  <script>hljs.highlightAll();</script>
+</body>
+</html>

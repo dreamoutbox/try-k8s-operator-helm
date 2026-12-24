@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Creating a Basic Helm Chart — Slide 5</title>
+<link rel="stylesheet" href="shared.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.13.0/styles/github-dark.min.css">
+</head>
+<body data-slide="5" data-total="10"
+      data-prev="slide-04.html"
+      data-next="slide-06.html"
+      data-first="slide-01.html" data-last="slide-10.html">
+
+  <div class="slide">
+    <p class="kicker">Step 2 — Metadata</p>
+    <h2>Define Chart Identity in Chart.yaml</h2>
+    <div class="code-block">
+      <div class="code-label">mychart/Chart.yaml</div>
+      <pre><code class="language-yaml">apiVersion: v2
+name: mychart
+description: Minimal Helm chart for a web service
+type: application
+version: 0.1.0
+appVersion: "1.0.0"</code></pre>
+    </div>
+    <ul class="points">
+      <li><code>version</code>: version of the Helm chart itself (SemVer, bump on chart changes)</li>
+      <li><code>appVersion</code>: version of the application deployed inside the chart</li>
+    </ul>
+  </div>
+
+  <nav class="slide-nav">
+    <a class="nav-btn prev" href="slide-04.html">‹</a>
+    <span class="slide-counter">5 / 10</span>
+    <a class="nav-btn next" href="slide-06.html">›</a>
+  </nav>
+
+  <script src="shared.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.13.0/highlight.min.js"></script>
+  <script>hljs.highlightAll();</script>
+</body>
+</html>

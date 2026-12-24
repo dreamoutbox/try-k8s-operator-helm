@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>servernode-operator — Slide 9</title>
+<link rel="stylesheet" href="shared.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.13.0/styles/github-dark.min.css">
+</head>
+<body data-slide="9" data-total="12"
+      data-prev="slide-08.html"
+      data-next="slide-10.html"
+      data-first="slide-01.html" data-last="slide-12.html">
+
+  <div class="slide">
+    <p class="kicker">How to Run — Step 2</p>
+    <h2>Install with Helm &amp; Apply Sample CR</h2>
+    <div class="code-block">
+      <div class="code-label">bash</div>
+      <pre><code class="language-bash"># 3. Install the operator via Helm (add --set watchNamespace=&lt;ns&gt; to scope it)
+helm install servernode-operator ./chart
+kubectl rollout status deployment/servernode-operator --timeout=120s
+
+# 4. Create a 3-node ServerNodeCluster
+kubectl apply -f config/samples/apps_v1alpha1_servernodecluster.yaml
+kubectl rollout status statefulset/servernodecluster-sample --timeout=180s
+
+# Inspect reconciled resources
+kubectl get servernodecluster,statefulset,service,pods,pvc</code></pre>
+    </div>
+  </div>
+
+  <nav class="slide-nav">
+    <a class="nav-btn prev" href="slide-08.html">‹</a>
+    <span class="slide-counter">9 / 12</span>
+    <a class="nav-btn next" href="slide-10.html">›</a>
+  </nav>
+
+  <script src="shared.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.13.0/highlight.min.js"></script>
+  <script>hljs.highlightAll();</script>
+</body>
+</html>

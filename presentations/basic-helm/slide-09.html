@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Creating a Basic Helm Chart — Slide 9</title>
+<link rel="stylesheet" href="shared.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.13.0/styles/github-dark.min.css">
+</head>
+<body data-slide="9" data-total="10"
+      data-prev="slide-08.html"
+      data-next="slide-10.html"
+      data-first="slide-01.html" data-last="slide-10.html">
+
+  <div class="slide">
+    <p class="kicker">Step 6 — Release Lifecycle</p>
+    <h2>Install, Upgrade &amp; Uninstall</h2>
+    <div class="code-block">
+      <div class="code-label">bash</div>
+      <pre><code class="language-bash"># Install the chart as a release named "myrelease"
+helm install myrelease ./mychart
+
+# Apply changes or override values on an existing release
+helm upgrade myrelease ./mychart --set replicaCount=3
+
+# List installed releases in the current namespace
+helm list
+
+# Remove all templated resources belonging to the release
+helm uninstall myrelease</code></pre>
+    </div>
+    <p class="subtitle">Note: Helm keeps CRDs placed in <code>crds/</code> during <code>helm uninstall</code> — delete them explicitly if needed.</p>
+  </div>
+
+  <nav class="slide-nav">
+    <a class="nav-btn prev" href="slide-08.html">‹</a>
+    <span class="slide-counter">9 / 10</span>
+    <a class="nav-btn next" href="slide-10.html">›</a>
+  </nav>
+
+  <script src="shared.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.13.0/highlight.min.js"></script>
+  <script>hljs.highlightAll();</script>
+</body>
+</html>

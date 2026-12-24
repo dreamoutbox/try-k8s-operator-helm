@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Creating a Basic Helm Chart — Slide 3</title>
+<link rel="stylesheet" href="shared.css">
+</head>
+<body data-slide="3" data-total="10"
+      data-prev="slide-02.html"
+      data-next="slide-04.html"
+      data-first="slide-01.html" data-last="slide-10.html">
+
+  <div class="slide">
+    <p class="kicker">Structure</p>
+    <h2>Minimal Chart Layout</h2>
+    <div class="two-col">
+      <div>
+        <div class="code-block">
+          <div class="code-label">mychart/</div>
+          <pre><code class="language-plaintext">mychart/
+├── Chart.yaml
+├── values.yaml
+├── .helmignore
+├── crds/              # optional CRDs
+└── templates/
+    ├── _helpers.tpl   # shared template funcs
+    ├── deployment.yaml
+    └── service.yaml</code></pre>
+        </div>
+      </div>
+      <div>
+        <ul class="points">
+          <li><code>Chart.yaml</code>: chart name and version metadata</li>
+          <li><code>values.yaml</code>: default configuration values</li>
+          <li><code>templates/</code>: Go-templated Kubernetes manifests</li>
+          <li><code>crds/</code>: plain YAML CRDs installed before templates (never deleted on uninstall)</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <nav class="slide-nav">
+    <a class="nav-btn prev" href="slide-02.html">‹</a>
+    <span class="slide-counter">3 / 10</span>
+    <a class="nav-btn next" href="slide-04.html">›</a>
+  </nav>
+
+  <script src="shared.js"></script>
+</body>
+</html>

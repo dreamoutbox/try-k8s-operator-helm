@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Creating a Basic Kubernetes Operator — Slide 8</title>
+<link rel="stylesheet" href="shared.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.13.0/styles/github-dark.min.css">
+</head>
+<body data-slide="8" data-total="11"
+      data-prev="slide-07.html"
+      data-next="slide-09.html"
+      data-first="slide-01.html" data-last="slide-11.html">
+
+  <div class="slide">
+    <p class="kicker">Step 5 — Wiring &amp; Permissions</p>
+    <h2>Register Watches &amp; RBAC Markers</h2>
+    <div class="code-block">
+      <div class="code-label">internal/controller/myapp_controller.go</div>
+      <pre><code class="language-go">// +kubebuilder:rbac:groups=apps.example.dev,resources=myapps,verbs=get;list;watch;create;update;patch;delete
+// +kubebuilder:rbac:groups=apps.example.dev,resources=myapps/status,verbs=get;update;patch
+// +kubebuilder:rbac:groups=apps,resources=deployments,verbs=get;list;watch;create;update;patch;delete
+
+func (r *MyAppReconciler) SetupWithManager(mgr ctrl.Manager) error {
+    return ctrl.NewControllerManagedBy(mgr).
+        For(&amp;appsv1alpha1.MyApp{}). // watch our custom resource
+        Owns(&amp;appsv1.Deployment{}). // re-reconcile when owned child changes
+        Complete(r)
+}</code></pre>
+    </div>
+    <p class="subtitle"><code>Owns()</code> + <code>SetControllerReference()</code> give you drift self-healing and automatic garbage collection.</p>
+  </div>
+
+  <nav class="slide-nav">
+    <a class="nav-btn prev" href="slide-07.html">‹</a>
+    <span class="slide-counter">8 / 11</span>
+    <a class="nav-btn next" href="slide-09.html">›</a>
+  </nav>
+
+  <script src="shared.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.13.0/highlight.min.js"></script>
+  <script>hljs.highlightAll();</script>
+</body>
+</html>

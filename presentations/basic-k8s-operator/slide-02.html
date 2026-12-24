@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Creating a Basic Kubernetes Operator — Slide 2</title>
+<link rel="stylesheet" href="shared.css">
+</head>
+<body data-slide="2" data-total="11"
+      data-prev="slide-01.html"
+      data-next="slide-03.html"
+      data-first="slide-01.html" data-last="slide-11.html">
+
+  <div class="slide">
+    <p class="kicker">Concept</p>
+    <h2>What Is a Kubernetes Operator?</h2>
+    <p>An operator extends Kubernetes with domain-specific automation using two pieces:</p>
+    <div class="two-col">
+      <div>
+        <p class="kicker">1. CRD (Custom Resource Definition)</p>
+        <ul class="points">
+          <li>Adds a new resource kind to the API server</li>
+          <li>Lets users declare <strong>desired state</strong> in YAML</li>
+          <li>Example: <code>MyApp</code> with <code>replicas</code> and <code>image</code></li>
+        </ul>
+      </div>
+      <div>
+        <p class="kicker">2. Controller</p>
+        <ul class="points">
+          <li>Runs inside the cluster as a Go binary</li>
+          <li>Watches your CR and its child resources</li>
+          <li>Continuously drives <strong>actual state</strong> toward desired state</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <nav class="slide-nav">
+    <a class="nav-btn prev" href="slide-01.html">‹</a>
+    <span class="slide-counter">2 / 11</span>
+    <a class="nav-btn next" href="slide-03.html">›</a>
+  </nav>
+
+  <script src="shared.js"></script>
+</body>
+</html>

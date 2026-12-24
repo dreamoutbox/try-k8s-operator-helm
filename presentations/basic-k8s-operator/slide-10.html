@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Creating a Basic Kubernetes Operator — Slide 10</title>
+<link rel="stylesheet" href="shared.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.13.0/styles/github-dark.min.css">
+</head>
+<body data-slide="10" data-total="11"
+      data-prev="slide-09.html"
+      data-next="slide-11.html"
+      data-first="slide-01.html" data-last="slide-11.html">
+
+  <div class="slide">
+    <p class="kicker">Step 7 — Run on Kind</p>
+    <h2>Run Locally or Deploy In-Cluster</h2>
+    <div class="code-block">
+      <div class="code-label">bash</div>
+      <pre><code class="language-bash"># Create a local Kind cluster
+kind create cluster
+
+# Install your generated CRD into the cluster
+kubectl apply -f config/crd/bases/
+
+# Fast dev loop: run the operator process on your host against Kind
+go run ./cmd/main.go
+
+# Apply a sample custom resource to trigger Reconcile()
+kubectl apply -f config/samples/apps_v1alpha1_myapp.yaml</code></pre>
+    </div>
+    <p class="subtitle">For production-like testing, build a multi-stage container image, load it into Kind, and install via Helm.</p>
+  </div>
+
+  <nav class="slide-nav">
+    <a class="nav-btn prev" href="slide-09.html">‹</a>
+    <span class="slide-counter">10 / 11</span>
+    <a class="nav-btn next" href="slide-11.html">›</a>
+  </nav>
+
+  <script src="shared.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.13.0/highlight.min.js"></script>
+  <script>hljs.highlightAll();</script>
+</body>
+</html>

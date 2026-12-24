@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Creating a Basic Helm Chart — Slide 2</title>
+<link rel="stylesheet" href="shared.css">
+</head>
+<body data-slide="2" data-total="10"
+      data-prev="slide-01.html"
+      data-next="slide-03.html"
+      data-first="slide-01.html" data-last="slide-10.html">
+
+  <div class="slide">
+    <p class="kicker">Why Helm</p>
+    <h2>Plain YAML vs Helm Charts</h2>
+    <div class="two-col">
+      <div>
+        <p class="kicker">Plain kubectl YAML</p>
+        <ul class="points">
+          <li>Copy-paste manifests per environment</li>
+          <li>Hard-coded image tags and replica counts</li>
+          <li>Manual tracking of which files belong together</li>
+          <li>No built-in release versioning or rollback</li>
+        </ul>
+      </div>
+      <div>
+        <p class="kicker">Helm Chart</p>
+        <ul class="points">
+          <li>Single template set parameterized by <code>values.yaml</code></li>
+          <li>Override settings per install via <code>--set</code> or <code>-f</code></li>
+          <li>Groups all resources into one named <strong>release</strong></li>
+          <li>Supports versioned upgrades and clean uninstalls</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <nav class="slide-nav">
+    <a class="nav-btn prev" href="slide-01.html">‹</a>
+    <span class="slide-counter">2 / 10</span>
+    <a class="nav-btn next" href="slide-03.html">›</a>
+  </nav>
+
+  <script src="shared.js"></script>
+</body>
+</html>
