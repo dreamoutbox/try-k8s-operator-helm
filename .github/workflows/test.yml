@@ -23,7 +23,8 @@ jobs:
         with:
           go-version-file: go.mod
 
-      - name: Running Tests
-        run: |
-          go mod tidy
-          make test
+      - name: Tidy Go modules
+        run: go mod tidy
+
+      - name: Run tests
+        run: ./scripts/test.sh

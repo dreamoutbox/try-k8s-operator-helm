@@ -1,19 +1,34 @@
 #!/usr/bin/env bash
-# Builds the servernode-operator container image and loads it into a local Kind cluster.
+# Builds the servernode-operator container image and optionally loads it into a local Kind cluster.
 #
 # Usage:
 #   ./scripts/build-image.sh
+#   IMG=controller:latest LOAD_KIND=false ./scripts/build-image.sh
 #   IMAGE=servernode-operator:v0.1.0 KIND_CLUSTER=kind ./scripts/build-image.sh
-#   LOAD_KIND=false ./scripts/build-image.sh
+#   BASE_IMAGE=docker.io/library/golang:1.26 ./scripts/build-image.sh
 
 set -euo pipefail
 
-IMAGE="${IMAGE:-servernode-operator:latest}"
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+# shellcheck source=shared/project-root.sh
+source "${SCRIPT_DIR}/shared/project-root.sh"
+
+ROOT="$(project_root)"
+cd "${ROOT}"
+
+CONTAINER_TOOL="${CONTAINER_TOOL:-docker}"
+IMAGE="${IMG:-${IMAGE:-servernode-operator:latest}}"
+KIND="${KIND:-kind}"
 KIND_CLUSTER="${KIND_CLUSTER:-kind}"
 LOAD_KIND="${LOAD_KIND:-true}"
 
-docker build -t "${IMAGE}" .
+build_args=()
+if [[ -n "${BASE_IMAGE:-}" ]]; then
+  build_args+=(--build-arg "BASE_IMAGE=${BASE_IMAGE}")
+fi
+
+"${CONTAINER_TOOL}" build "${build_args[@]}" -t "${IMAGE}" .
 
 if [[ "${LOAD_KIND}" == "true" ]]; then
-  kind load docker-image "${IMAGE}" --name "${KIND_CLUSTER}"
+  "${KIND}" load docker-image "${IMAGE}" --name "${KIND_CLUSTER}"
 fi

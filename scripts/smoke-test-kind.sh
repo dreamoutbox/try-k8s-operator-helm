@@ -10,6 +10,15 @@
 
 set -euo pipefail
 
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+# shellcheck source=shared/project-root.sh
+source "${SCRIPT_DIR}/shared/project-root.sh"
+# shellcheck source=shared/log-step.sh
+source "${SCRIPT_DIR}/shared/log-step.sh"
+
+ROOT="$(project_root)"
+cd "${ROOT}"
+
 KIND_CLUSTER="${KIND_CLUSTER:-kind}"
 RELEASE_NAME="${RELEASE_NAME:-servernode-operator}"
 NAMESPACE="${NAMESPACE:-default}"
@@ -18,25 +27,21 @@ CLUSTER_NAME="${CLUSTER_NAME:-servernodecluster-sample}"
 SKIP_BUILD="${SKIP_BUILD:-false}"
 CRD_NAME="servernodeclusters.apps.yourdomain.dev"
 
-log() {
-  printf '\n==> %s\n' "$1"
-}
-
 if ! kind get clusters | grep -qx "${KIND_CLUSTER}"; then
-  log "Creating Kind cluster '${KIND_CLUSTER}'"
+  log_step "Creating Kind cluster '${KIND_CLUSTER}'"
   kind create cluster --name "${KIND_CLUSTER}"
 else
-  log "Using existing Kind cluster '${KIND_CLUSTER}'"
+  log_step "Using existing Kind cluster '${KIND_CLUSTER}'"
 fi
 
 kubectl config use-context "kind-${KIND_CLUSTER}" >/dev/null
 
 if [[ "${SKIP_BUILD}" != "true" ]]; then
-  log "Building operator image and loading into Kind"
-  KIND_CLUSTER="${KIND_CLUSTER}" ./scripts/build-image.sh
+  log_step "Building operator image and loading into Kind"
+  KIND_CLUSTER="${KIND_CLUSTER}" "${ROOT}/scripts/build-image.sh"
 fi
 
-log "Installing operator Helm chart"
+log_step "Installing operator Helm chart"
 helm upgrade --install "${RELEASE_NAME}" ./chart \
   --namespace "${NAMESPACE}" \
   --create-namespace
@@ -44,10 +49,10 @@ kubectl rollout status "deployment/${RELEASE_NAME}" \
   --namespace "${NAMESPACE}" \
   --timeout=120s
 
-log "Applying sample ServerNodeCluster CR"
+log_step "Applying sample ServerNodeCluster CR"
 kubectl apply --namespace "${NAMESPACE}" -f "${SAMPLE_FILE}"
 
-log "Waiting for operator to create StatefulSet/${CLUSTER_NAME}"
+log_step "Waiting for operator to create StatefulSet/${CLUSTER_NAME}"
 for _ in $(seq 1 30); do
   if kubectl get "statefulset/${CLUSTER_NAME}" --namespace "${NAMESPACE}" >/dev/null 2>&1; then
     break
@@ -59,7 +64,7 @@ kubectl rollout status "statefulset/${CLUSTER_NAME}" \
   --namespace "${NAMESPACE}" \
   --timeout=180s
 
-log "Waiting for ServerNodeCluster status to report Phase=Running and ReadyReplicas=3"
+log_step "Waiting for ServerNodeCluster status to report Phase=Running and ReadyReplicas=3"
 for _ in $(seq 1 30); do
   phase="$(kubectl get servernodecluster "${CLUSTER_NAME}" --namespace "${NAMESPACE}" -o jsonpath='{.status.phase}')"
   ready="$(kubectl get servernodecluster "${CLUSTER_NAME}" --namespace "${NAMESPACE}" -o jsonpath='{.status.readyReplicas}')"
@@ -74,13 +79,13 @@ if [[ "${phase}" != "Running" || "${ready}" != "3" ]]; then
   exit 1
 fi
 
-log "Verifying stable per-pod DNS records via headless Service"
+log_step "Verifying stable per-pod DNS records via headless Service"
 for ordinal in 0 1 2; do
   fqdn="${CLUSTER_NAME}-${ordinal}.${CLUSTER_NAME}.${NAMESPACE}.svc.cluster.local"
   kubectl exec --namespace "${NAMESPACE}" "${CLUSTER_NAME}-0" -- nslookup "${fqdn}"
 done
 
-log "Testing pod kill recovery and PVC persistence on ${CLUSTER_NAME}-1"
+log_step "Testing pod kill recovery and PVC persistence on ${CLUSTER_NAME}-1"
 sentinel="persisted-$(date +%s)"
 kubectl exec --namespace "${NAMESPACE}" "${CLUSTER_NAME}-1" -- \
   sh -c "printf '%s' '${sentinel}' > /var/lib/servernode/identity-check"
@@ -106,7 +111,7 @@ if [[ "${old_pvc}" != "${new_pvc}" || "${observed_sentinel}" != "${sentinel}" ]]
 fi
 echo "Pod recreated with new UID (${new_uid}), same PVC (${new_pvc}), and intact data (${observed_sentinel})"
 
-log "Verifying drift self-correction (manual kubectl scale -> reverted to 3)"
+log_step "Verifying drift self-correction (manual kubectl scale -> reverted to 3)"
 kubectl scale "statefulset/${CLUSTER_NAME}" --namespace "${NAMESPACE}" --replicas=5
 reverted=""
 for _ in $(seq 1 15); do
@@ -123,7 +128,7 @@ if [[ "${reverted}" != "true" ]]; then
 fi
 echo "StatefulSet replicas reverted to 3"
 
-log "Verifying API server rejects invalid CR (replicas: -1)"
+log_step "Verifying API server rejects invalid CR (replicas: -1)"
 if kubectl apply --namespace "${NAMESPACE}" -f - >/dev/null 2>&1 <<'EOF'
 apiVersion: apps.yourdomain.dev/v1alpha1
 kind: ServerNodeCluster
@@ -140,13 +145,13 @@ then
 fi
 echo "Invalid CR rejected as expected"
 
-log "Deleting ServerNodeCluster CR and verifying StatefulSet + Service cascade delete"
+log_step "Deleting ServerNodeCluster CR and verifying StatefulSet + Service cascade delete"
 kubectl delete --namespace "${NAMESPACE}" -f "${SAMPLE_FILE}"
 kubectl wait --namespace "${NAMESPACE}" --for=delete "statefulset/${CLUSTER_NAME}" --timeout=60s
 kubectl wait --namespace "${NAMESPACE}" --for=delete "service/${CLUSTER_NAME}" --timeout=60s
 kubectl delete pvc --namespace "${NAMESPACE}" -l "app.kubernetes.io/instance=${CLUSTER_NAME}"
 
-log "Uninstalling Helm release and verifying operator removal + CRD retention behavior"
+log_step "Uninstalling Helm release and verifying operator removal + CRD retention behavior"
 helm uninstall "${RELEASE_NAME}" --namespace "${NAMESPACE}"
 kubectl wait --namespace "${NAMESPACE}" --for=delete "deployment/${RELEASE_NAME}" --timeout=60s
 
@@ -155,4 +160,4 @@ kubectl get crd "${CRD_NAME}" >/dev/null
 echo "Confirmed: Helm preserved CRD ${CRD_NAME} on uninstall; deleting CRD explicitly for cleanup"
 kubectl delete crd "${CRD_NAME}"
 
-log "Smoke test completed successfully"
+log_step "Smoke test completed successfully"

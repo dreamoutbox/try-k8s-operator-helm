@@ -122,12 +122,25 @@ kubectl delete crd servernodeclusters.apps.yourdomain.dev
 kind delete cluster
 ```
 
-## Development Checks
+## Development Scripts
+
+All common tasks live under `scripts/` (with shared helpers in `scripts/shared/` and sub-stages in `scripts/subs/<topic>/`):
 
 ```bash
-make manifests generate
-make build
-make test
+./scripts/generate.sh        # Regenerate CRDs, RBAC, DeepCopy, and sync chart/crds/
+./scripts/build.sh           # Generate, fmt, vet, and build bin/manager
+./scripts/run.sh             # Run the operator locally against current kubeconfig
+./scripts/test.sh            # Run unit and envtest suite with coverage
+./scripts/lint.sh            # Run golangci-lint (also: fix, verify)
+./scripts/build-image.sh     # Build operator image and load into Kind
+./scripts/smoke-test-kind.sh # Full Helm + CR smoke test on Kind
 helm lint ./chart
 helm template servernode-operator ./chart
 ```
+
+Additional kustomize and release helpers:
+- `./scripts/install-crds.sh` / `./scripts/uninstall-crds.sh`
+- `./scripts/deploy.sh` / `./scripts/undeploy.sh`
+- `./scripts/build-installer.sh`
+- `./scripts/push-image.sh` / `./scripts/build-image-multiarch.sh`
+- `./scripts/test-e2e.sh`

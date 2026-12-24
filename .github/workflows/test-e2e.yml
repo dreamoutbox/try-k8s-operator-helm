@@ -24,15 +24,10 @@ jobs:
           go-version-file: go.mod
 
       - name: Install the latest version of kind
-        run: |
-          curl -Lo ./kind https://kind.sigs.k8s.io/dl/latest/kind-linux-$(go env GOARCH)
-          chmod +x ./kind
-          sudo mv ./kind /usr/local/bin/kind
+        run: ./scripts/subs/e2e/install-kind.sh
 
-      - name: Verify kind installation
-        run: kind version
+      - name: Tidy Go modules
+        run: go mod tidy
 
-      - name: Running Test e2e
-        run: |
-          go mod tidy
-          make test-e2e
+      - name: Run E2E tests
+        run: ./scripts/test-e2e.sh
