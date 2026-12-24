@@ -43,7 +43,7 @@ rules:
   - update
   - watch
 - apiGroups:
-  - apps.yourdomain.dev
+  - apps.dreamoutbox.dev
   resources:
   - servernodeclusters
   verbs:
@@ -55,13 +55,13 @@ rules:
   - update
   - watch
 - apiGroups:
-  - apps.yourdomain.dev
+  - apps.dreamoutbox.dev
   resources:
   - servernodeclusters/finalizers
   verbs:
   - update
 - apiGroups:
-  - apps.yourdomain.dev
+  - apps.dreamoutbox.dev
   resources:
   - servernodeclusters/status
   verbs:

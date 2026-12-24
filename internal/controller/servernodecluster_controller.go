@@ -36,7 +36,7 @@ import (
 	"sigs.k8s.io/controller-runtime/pkg/controller/controllerutil"
 	logf "sigs.k8s.io/controller-runtime/pkg/log"
 
-	appsv1alpha1 "github.com/you/servernode-operator/api/v1alpha1"
+	appsv1alpha1 "github.com/dreamoutbox/try-k8s-operator-helm/api/v1alpha1"
 )
 
 const (
@@ -45,7 +45,7 @@ const (
 	labelManagedByKey   = "app.kubernetes.io/managed-by"
 
 	appNameValue   = "server-node"
-	managedByValue = "servernode-operator"
+	managedByValue = "try-k8s-operator-helm"
 
 	containerName   = "server-node"
 	dataVolumeName  = "data"
@@ -70,9 +70,9 @@ type ServerNodeClusterReconciler struct {
 	Scheme *runtime.Scheme
 }
 
-// +kubebuilder:rbac:groups=apps.yourdomain.dev,resources=servernodeclusters,verbs=get;list;watch;create;update;patch;delete
-// +kubebuilder:rbac:groups=apps.yourdomain.dev,resources=servernodeclusters/status,verbs=get;update;patch
-// +kubebuilder:rbac:groups=apps.yourdomain.dev,resources=servernodeclusters/finalizers,verbs=update
+// +kubebuilder:rbac:groups=apps.dreamoutbox.dev,resources=servernodeclusters,verbs=get;list;watch;create;update;patch;delete
+// +kubebuilder:rbac:groups=apps.dreamoutbox.dev,resources=servernodeclusters/status,verbs=get;update;patch
+// +kubebuilder:rbac:groups=apps.dreamoutbox.dev,resources=servernodeclusters/finalizers,verbs=update
 // +kubebuilder:rbac:groups=apps,resources=statefulsets,verbs=get;list;watch;create;update;patch;delete
 // +kubebuilder:rbac:groups="",resources=services,verbs=get;list;watch;create;update;patch;delete
 // +kubebuilder:rbac:groups="",resources=pods,verbs=get;list;watch

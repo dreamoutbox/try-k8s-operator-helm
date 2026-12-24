@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>servernode-operator — Slide 9</title>
+<title>try-k8s-operator-helm — Slide 9</title>
 <link rel="stylesheet" href="shared.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.13.0/styles/github-dark.min.css">
 </head>
@@ -18,8 +18,8 @@
     <div class="code-block">
       <div class="code-label">bash</div>
       <pre><code class="language-bash"># 3. Install the operator via Helm (add --set watchNamespace=&lt;ns&gt; to scope it)
-helm install servernode-operator ./chart
-kubectl rollout status deployment/servernode-operator --timeout=120s
+helm install try-k8s-operator-helm ./chart
+kubectl rollout status deployment/try-k8s-operator-helm --timeout=120s
 
 # 4. Create a 3-node ServerNodeCluster
 kubectl apply -f config/samples/apps_v1alpha1_servernodecluster.yaml

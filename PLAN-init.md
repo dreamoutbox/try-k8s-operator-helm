@@ -11,7 +11,7 @@ treats it as an opaque container image unless you tell me otherwise.
 ## Phase 0: Scaffolding [STATUS: DONE]
 - Goal: Repo builds, kubebuilder project initialized, CRD type defined (no reconcile logic yet).
 - Tasks:
-  - [x] `kubebuilder init --domain=yourdomain.dev --repo=github.com/you/servernode-operator`
+  - [x] `kubebuilder init --domain=dreamoutbox.dev --repo=github.com/dreamoutbox/try-k8s-operator-helm`
   - [x] `kubebuilder create api --group apps --version v1alpha1 --kind ServerNodeCluster --resource --controller`
   - [x] Define `ServerNodeClusterSpec`: `Replicas int32`, `Image string`, `StorageSize resource.Quantity`
   - [x] Define `ServerNodeClusterStatus`: `ReadyReplicas int32`, `Phase string`
@@ -50,13 +50,13 @@ treats it as an opaque container image unless you tell me otherwise.
 ## Phase 4: Helm chart for the operator itself [STATUS: DONE]
 - Goal: `helm install` deploys the operator (Deployment, RBAC, CRDs) — Helm never touches ServerNodeCluster-owned resources.
 - Tasks:
-  - [x] `helm create servernode-operator`, strip default templates
+  - [x] `helm create try-k8s-operator-helm`, strip default templates
   - [x] Template: operator Deployment (image, resources, replicas=1, leader-election flag)
   - [x] Template: ClusterRole/ClusterRoleBinding/ServiceAccount from `make manifests` RBAC output
   - [x] Copy generated CRD YAML into `crds/` (Helm installs these pre-templating, no `{{ }}` allowed there)
   - [x] `values.yaml`: image repo/tag, resources, watch namespace
   - [x] `helm lint` and `helm template` to sanity-check rendered output
-- Done when: `helm install servernode-operator ./chart` on Kind brings up the operator pod and CRDs; operator logs show it started its manager.
+- Done when: `helm install try-k8s-operator-helm ./chart` on Kind brings up the operator pod and CRDs; operator logs show it started its manager.
 
 ## Phase 5: End-to-end smoke test on Kind [STATUS: DONE]
 - Goal: Full loop — Helm installs operator, CR creates a working stateful cluster.

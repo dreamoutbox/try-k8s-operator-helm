@@ -36,8 +36,8 @@ import (
 	metricsserver "sigs.k8s.io/controller-runtime/pkg/metrics/server"
 	"sigs.k8s.io/controller-runtime/pkg/webhook"
 
-	appsv1alpha1 "github.com/you/servernode-operator/api/v1alpha1"
-	"github.com/you/servernode-operator/internal/controller"
+	appsv1alpha1 "github.com/dreamoutbox/try-k8s-operator-helm/api/v1alpha1"
+	"github.com/dreamoutbox/try-k8s-operator-helm/internal/controller"
 	// +kubebuilder:scaffold:imports
 )
 
@@ -177,7 +177,7 @@ func main() {
 		WebhookServer:          webhookServer,
 		HealthProbeBindAddress: probeAddr,
 		LeaderElection:         enableLeaderElection,
-		LeaderElectionID:       "4eb83ffc.yourdomain.dev",
+		LeaderElectionID:       "4eb83ffc.dreamoutbox.dev",
 		// LeaderElectionReleaseOnCancel defines if the leader should step down voluntarily
 		// when the Manager ends. This requires the binary to immediately end when the
 		// Manager is stopped, otherwise, this setting is unsafe. Setting this significantly

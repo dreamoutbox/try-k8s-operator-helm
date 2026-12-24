@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>servernode-operator — Slide 12</title>
+<title>try-k8s-operator-helm — Slide 12</title>
 <link rel="stylesheet" href="shared.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.13.0/styles/github-dark.min.css">
 </head>
@@ -19,8 +19,8 @@
       <div class="code-label">bash</div>
       <pre><code class="language-bash">kubectl delete -f config/samples/apps_v1alpha1_servernodecluster.yaml
 kubectl delete pvc -l app.kubernetes.io/instance=servernodecluster-sample
-helm uninstall servernode-operator
-kubectl delete crd servernodeclusters.apps.yourdomain.dev</code></pre>
+helm uninstall try-k8s-operator-helm
+kubectl delete crd servernodeclusters.apps.dreamoutbox.dev</code></pre>
     </div>
     <ul class="points">
       <li>Deleting the CR cascades to its owned <code>StatefulSet</code> and headless <code>Service</code></li>

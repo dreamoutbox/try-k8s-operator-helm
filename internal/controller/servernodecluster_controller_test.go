@@ -34,7 +34,7 @@ import (
 	"sigs.k8s.io/controller-runtime/pkg/client/fake"
 	"sigs.k8s.io/controller-runtime/pkg/reconcile"
 
-	appsv1alpha1 "github.com/you/servernode-operator/api/v1alpha1"
+	appsv1alpha1 "github.com/dreamoutbox/try-k8s-operator-helm/api/v1alpha1"
 )
 
 var _ = Describe("ServerNodeCluster Controller", func() {
@@ -290,7 +290,7 @@ var _ = Describe("ServerNodeCluster Controller", func() {
 		It("applies CRD OpenAPI defaults when replicas and storageSize are omitted", func() {
 			obj := &unstructured.Unstructured{
 				Object: map[string]any{
-					"apiVersion": "apps.yourdomain.dev/v1alpha1",
+					"apiVersion": "apps.dreamoutbox.dev/v1alpha1",
 					"kind":       "ServerNodeCluster",
 					"metadata": map[string]any{
 						"name":      "defaulted-cluster",

@@ -4,9 +4,9 @@ kind: CustomResourceDefinition
 metadata:
   annotations:
     controller-gen.kubebuilder.io/version: v0.22.0
-  name: servernodeclusters.apps.yourdomain.dev
+  name: servernodeclusters.apps.dreamoutbox.dev
 spec:
-  group: apps.yourdomain.dev
+  group: apps.dreamoutbox.dev
   names:
     kind: ServerNodeCluster
     listKind: ServerNodeClusterList

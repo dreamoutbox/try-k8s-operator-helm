@@ -2,8 +2,8 @@
 # Builds and pushes a multi-architecture operator container image using docker buildx.
 #
 # Usage:
-#   IMG=registry.example.com/servernode-operator:v0.1.0 ./scripts/build-image-multiarch.sh
-#   PLATFORMS=linux/amd64,linux/arm64 IMG=registry.example.com/servernode-operator:v0.1.0 ./scripts/build-image-multiarch.sh
+#   IMG=registry.example.com/try-k8s-operator-helm:v0.1.0 ./scripts/build-image-multiarch.sh
+#   PLATFORMS=linux/amd64,linux/arm64 IMG=registry.example.com/try-k8s-operator-helm:v0.1.0 ./scripts/build-image-multiarch.sh
 
 set -euo pipefail
 

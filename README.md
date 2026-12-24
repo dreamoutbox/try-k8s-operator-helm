@@ -1,4 +1,4 @@
-# servernode-operator
+# try-k8s-operator-helm
 
 Minimal Kubernetes operator (Go, Kubebuilder / controller-runtime) that reconciles a `ServerNodeCluster` custom resource into a StatefulSet and headless Service, packaged for installation via Helm.
 
@@ -38,19 +38,19 @@ kind create cluster
 Install the Helm chart:
 
 ```bash
-helm install servernode-operator ./chart
+helm install try-k8s-operator-helm ./chart
 ```
 
 Wait until the operator `Deployment` rollout completes:
 
 ```bash
-kubectl rollout status deployment/servernode-operator --timeout=120s
+kubectl rollout status deployment/try-k8s-operator-helm --timeout=120s
 ```
 
 4. Apply the sample `ServerNodeCluster` CR (`config/samples/apps_v1alpha1_servernodecluster.yaml`):
 
 ```yaml
-apiVersion: apps.yourdomain.dev/v1alpha1
+apiVersion: apps.dreamoutbox.dev/v1alpha1
 kind: ServerNodeCluster
 metadata:
   name: servernodecluster-sample
@@ -141,13 +141,13 @@ kubectl delete pvc -l app.kubernetes.io/instance=servernodecluster-sample
 3. Uninstall the operator Helm release:
 
 ```bash
-helm uninstall servernode-operator
+helm uninstall try-k8s-operator-helm
 ```
 
 4. Delete the CRD explicitly. **Note:** Helm intentionally does **not** delete CRDs installed from `crds/` during `helm uninstall` to prevent accidental deletion of all custom resource data across the cluster.
 
 ```bash
-kubectl delete crd servernodeclusters.apps.yourdomain.dev
+kubectl delete crd servernodeclusters.apps.dreamoutbox.dev
 ```
 
 5. Optionally delete the Kind cluster:
@@ -211,7 +211,7 @@ helm lint ./chart
 Render Helm chart manifests locally without installing:
 
 ```bash
-helm template servernode-operator ./chart
+helm template try-k8s-operator-helm ./chart
 ```
 
 Additional kustomize and release helpers:

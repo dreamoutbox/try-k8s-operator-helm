@@ -3,7 +3,7 @@
 #
 # Usage:
 #   ./scripts/build-installer.sh
-#   IMG=servernode-operator:v0.1.0 ./scripts/build-installer.sh
+#   IMG=try-k8s-operator-helm:v0.1.0 ./scripts/build-installer.sh
 
 set -euo pipefail
 

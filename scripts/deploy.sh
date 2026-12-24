@@ -3,7 +3,7 @@
 #
 # Usage:
 #   ./scripts/deploy.sh
-#   IMG=servernode-operator:latest ./scripts/deploy.sh
+#   IMG=try-k8s-operator-helm:latest ./scripts/deploy.sh
 
 set -euo pipefail
 

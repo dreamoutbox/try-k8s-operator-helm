@@ -1,4 +1,4 @@
-module github.com/you/servernode-operator
+module github.com/dreamoutbox/try-k8s-operator-helm
 
 go 1.26.0
 

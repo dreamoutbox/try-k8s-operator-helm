@@ -1,5 +1,5 @@
 apiVersion: v2
-name: servernode-operator
+name: try-k8s-operator-helm
 description: Minimal Kubernetes operator managing stateful ServerNodeCluster resources
 type: application
 version: 0.1.0

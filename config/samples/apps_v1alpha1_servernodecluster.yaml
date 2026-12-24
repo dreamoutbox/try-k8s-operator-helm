@@ -1,4 +1,4 @@
-apiVersion: apps.yourdomain.dev/v1alpha1
+apiVersion: apps.dreamoutbox.dev/v1alpha1
 kind: ServerNodeCluster
 metadata:
   labels:

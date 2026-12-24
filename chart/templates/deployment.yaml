@@ -1,23 +1,23 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: {{ include "servernode-operator.fullname" . }}
+  name: {{ include "try-k8s-operator-helm.fullname" . }}
   namespace: {{ .Release.Namespace }}
   labels:
-    {{- include "servernode-operator.labels" . | nindent 4 }}
+    {{- include "try-k8s-operator-helm.labels" . | nindent 4 }}
 spec:
   replicas: {{ .Values.replicaCount }}
   selector:
     matchLabels:
-      {{- include "servernode-operator.selectorLabels" . | nindent 6 }}
+      {{- include "try-k8s-operator-helm.selectorLabels" . | nindent 6 }}
   template:
     metadata:
       annotations:
         kubectl.kubernetes.io/default-container: manager
       labels:
-        {{- include "servernode-operator.labels" . | nindent 8 }}
+        {{- include "try-k8s-operator-helm.labels" . | nindent 8 }}
     spec:
-      serviceAccountName: {{ include "servernode-operator.serviceAccountName" . }}
+      serviceAccountName: {{ include "try-k8s-operator-helm.serviceAccountName" . }}
       securityContext:
         runAsNonRoot: true
         seccompProfile:

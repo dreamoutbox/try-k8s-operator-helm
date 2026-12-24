@@ -28,7 +28,7 @@ import (
 	. "github.com/onsi/ginkgo/v2"
 	. "github.com/onsi/gomega"
 
-	"github.com/you/servernode-operator/test/utils"
+	"github.com/dreamoutbox/try-k8s-operator-helm/test/utils"
 )
 
 var (

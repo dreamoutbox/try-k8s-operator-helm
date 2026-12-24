@@ -1,7 +1,7 @@
 # This rule is not used by the project try-k8s-operator-helm itself.
 # It is provided to allow the cluster admin to help manage permissions for users.
 #
-# Grants read-only access to apps.yourdomain.dev resources.
+# Grants read-only access to apps.dreamoutbox.dev resources.
 # This role is intended for users who need visibility into these resources
 # without permissions to modify them. It is ideal for monitoring purposes and limited-access viewing.
 
@@ -14,7 +14,7 @@ metadata:
   name: servernodecluster-viewer-role
 rules:
 - apiGroups:
-  - apps.yourdomain.dev
+  - apps.dreamoutbox.dev
   resources:
   - servernodeclusters
   verbs:
@@ -22,7 +22,7 @@ rules:
   - list
   - watch
 - apiGroups:
-  - apps.yourdomain.dev
+  - apps.dreamoutbox.dev
   resources:
   - servernodeclusters/status
   verbs:

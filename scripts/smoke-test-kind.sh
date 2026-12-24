@@ -20,12 +20,12 @@ ROOT="$(project_root)"
 cd "${ROOT}"
 
 KIND_CLUSTER="${KIND_CLUSTER:-kind}"
-RELEASE_NAME="${RELEASE_NAME:-servernode-operator}"
+RELEASE_NAME="${RELEASE_NAME:-try-k8s-operator-helm}"
 NAMESPACE="${NAMESPACE:-default}"
 SAMPLE_FILE="${SAMPLE_FILE:-config/samples/apps_v1alpha1_servernodecluster.yaml}"
 CLUSTER_NAME="${CLUSTER_NAME:-servernodecluster-sample}"
 SKIP_BUILD="${SKIP_BUILD:-false}"
-CRD_NAME="servernodeclusters.apps.yourdomain.dev"
+CRD_NAME="servernodeclusters.apps.dreamoutbox.dev"
 
 if ! kind get clusters | grep -qx "${KIND_CLUSTER}"; then
   log_step "Creating Kind cluster '${KIND_CLUSTER}'"
@@ -130,7 +130,7 @@ echo "StatefulSet replicas reverted to 3"
 
 log_step "Verifying API server rejects invalid CR (replicas: -1)"
 if kubectl apply --namespace "${NAMESPACE}" -f - >/dev/null 2>&1 <<'EOF'
-apiVersion: apps.yourdomain.dev/v1alpha1
+apiVersion: apps.dreamoutbox.dev/v1alpha1
 kind: ServerNodeCluster
 metadata:
   name: invalid-smoke-test

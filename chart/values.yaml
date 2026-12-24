@@ -1,7 +1,7 @@
 replicaCount: 1
 
 image:
-  repository: servernode-operator
+  repository: try-k8s-operator-helm
   tag: latest
   pullPolicy: IfNotPresent
 

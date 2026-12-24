@@ -1,9 +1,9 @@
-{{- define "servernode-operator.name" -}}
+{{- define "try-k8s-operator-helm.name" -}}
 {{- default .Chart.Name .Values.nameOverride | trunc 63 | trimSuffix "-" -}}
 {{- end -}}
 
-{{- define "servernode-operator.fullname" -}}
-{{- $name := include "servernode-operator.name" . -}}
+{{- define "try-k8s-operator-helm.fullname" -}}
+{{- $name := include "try-k8s-operator-helm.name" . -}}
 {{- if contains $name .Release.Name -}}
 {{- .Release.Name | trunc 63 | trimSuffix "-" -}}
 {{- else -}}
@@ -11,22 +11,22 @@
 {{- end -}}
 {{- end -}}
 
-{{- define "servernode-operator.selectorLabels" -}}
-app.kubernetes.io/name: {{ include "servernode-operator.name" . }}
+{{- define "try-k8s-operator-helm.selectorLabels" -}}
+app.kubernetes.io/name: {{ include "try-k8s-operator-helm.name" . }}
 app.kubernetes.io/instance: {{ .Release.Name }}
 control-plane: controller-manager
 {{- end -}}
 
-{{- define "servernode-operator.labels" -}}
+{{- define "try-k8s-operator-helm.labels" -}}
 helm.sh/chart: {{ printf "%s-%s" .Chart.Name .Chart.Version | replace "+" "_" | trunc 63 | trimSuffix "-" }}
-{{ include "servernode-operator.selectorLabels" . }}
+{{ include "try-k8s-operator-helm.selectorLabels" . }}
 app.kubernetes.io/version: {{ .Chart.AppVersion | quote }}
 app.kubernetes.io/managed-by: {{ .Release.Service }}
 {{- end -}}
 
-{{- define "servernode-operator.serviceAccountName" -}}
+{{- define "try-k8s-operator-helm.serviceAccountName" -}}
 {{- if .Values.serviceAccount.create -}}
-{{- default (include "servernode-operator.fullname" .) .Values.serviceAccount.name -}}
+{{- default (include "try-k8s-operator-helm.fullname" .) .Values.serviceAccount.name -}}
 {{- else -}}
 {{- default "default" .Values.serviceAccount.name -}}
 {{- end -}}

@@ -29,4 +29,4 @@ go.work
 # Kubeconfig might contain secrets
 *.kubeconfig
 
-servernode-operator-0.1.0.tgz
+try-k8s-operator-helm-0.1.0.tgz
