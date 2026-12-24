@@ -47,15 +47,15 @@ treats it as an opaque container image unless you tell me otherwise.
   - [x] Guard against scale-to-zero / negative replicas in reconciler as a second layer
 - Done when: `kubectl apply` of an invalid CR (e.g. replicas: -1) is rejected by the API server.
 
-## Phase 4: Helm chart for the operator itself [STATUS: TODO]
+## Phase 4: Helm chart for the operator itself [STATUS: DONE]
 - Goal: `helm install` deploys the operator (Deployment, RBAC, CRDs) — Helm never touches ServerNodeCluster-owned resources.
 - Tasks:
-  - [ ] `helm create servernode-operator`, strip default templates
-  - [ ] Template: operator Deployment (image, resources, replicas=1, leader-election flag)
-  - [ ] Template: ClusterRole/ClusterRoleBinding/ServiceAccount from `make manifests` RBAC output
-  - [ ] Copy generated CRD YAML into `crds/` (Helm installs these pre-templating, no `{{ }}` allowed there)
-  - [ ] `values.yaml`: image repo/tag, resources, watch namespace
-  - [ ] `helm lint` and `helm template` to sanity-check rendered output
+  - [x] `helm create servernode-operator`, strip default templates
+  - [x] Template: operator Deployment (image, resources, replicas=1, leader-election flag)
+  - [x] Template: ClusterRole/ClusterRoleBinding/ServiceAccount from `make manifests` RBAC output
+  - [x] Copy generated CRD YAML into `crds/` (Helm installs these pre-templating, no `{{ }}` allowed there)
+  - [x] `values.yaml`: image repo/tag, resources, watch namespace
+  - [x] `helm lint` and `helm template` to sanity-check rendered output
 - Done when: `helm install servernode-operator ./chart` on Kind brings up the operator pod and CRDs; operator logs show it started its manager.
 
 ## Phase 5: End-to-end smoke test on Kind [STATUS: TODO]

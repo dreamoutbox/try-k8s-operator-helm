@@ -1,0 +1,24 @@
+replicaCount: 1
+
+image:
+  repository: servernode-operator
+  tag: latest
+  pullPolicy: IfNotPresent
+
+leaderElection:
+  enabled: true
+
+# Restrict operator watches to a single namespace; leave empty to watch all namespaces.
+watchNamespace: ""
+
+serviceAccount:
+  create: true
+  name: ""
+
+resources:
+  limits:
+    cpu: 500m
+    memory: 128Mi
+  requests:
+    cpu: 10m
+    memory: 64Mi
