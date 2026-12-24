@@ -19,15 +19,15 @@ treats it as an opaque container image unless you tell me otherwise.
   - [x] `make build` — confirm binary compiles
 - Done when: `make build` succeeds, `config/crd/bases/*.yaml` generated, no controller logic yet.
 
-## Phase 1: Minimal reconcile loop — StatefulSet + headless Service [STATUS: TODO]
+## Phase 1: Minimal reconcile loop — StatefulSet + headless Service [STATUS: DONE]
 - Goal: Creating a `ServerNodeCluster` CR produces a running StatefulSet with stable network identity.
 - Tasks:
-  - [ ] Reconciler: fetch CR, build desired StatefulSet (replicas, image, volumeClaimTemplates from StorageSize)
-  - [ ] Reconciler: build desired headless Service (clusterIP: None) for stable DNS per pod
-  - [ ] Use `controllerutil.CreateOrUpdate` for both objects
-  - [ ] Set owner reference on StatefulSet/Service so GC deletes them when CR is deleted
-  - [ ] Update CR `.status.readyReplicas` from `StatefulSet.Status.ReadyReplicas`
-  - [ ] Add RBAC markers (`+kubebuilder:rbac`) for statefulsets, services, pods/status
+  - [x] Reconciler: fetch CR, build desired StatefulSet (replicas, image, volumeClaimTemplates from StorageSize)
+  - [x] Reconciler: build desired headless Service (clusterIP: None) for stable DNS per pod
+  - [x] Use `controllerutil.CreateOrUpdate` for both objects
+  - [x] Set owner reference on StatefulSet/Service so GC deletes them when CR is deleted
+  - [x] Update CR `.status.readyReplicas` from `StatefulSet.Status.ReadyReplicas`
+  - [x] Add RBAC markers (`+kubebuilder:rbac`) for statefulsets, services, pods/status
 - Done when: `kubectl apply` of a sample CR on Kind produces a running StatefulSet; `kubectl delete` of the CR cascades to StatefulSet + Service.
 
 ## Phase 2: Status reporting + basic requeue/retry [STATUS: TODO]
