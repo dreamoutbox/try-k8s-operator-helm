@@ -8,15 +8,15 @@ Scope assumption: "server-node-style program" = your own stateful binary (e.g. f
 cluster, needs stable identity per pod, persistent storage per pod). Each phase below
 treats it as an opaque container image unless you tell me otherwise.
 
-## Phase 0: Scaffolding [STATUS: TODO]
+## Phase 0: Scaffolding [STATUS: DONE]
 - Goal: Repo builds, kubebuilder project initialized, CRD type defined (no reconcile logic yet).
 - Tasks:
-  - [ ] `kubebuilder init --domain=yourdomain.dev --repo=github.com/you/servernode-operator`
-  - [ ] `kubebuilder create api --group apps --version v1alpha1 --kind ServerNodeCluster --resource --controller`
-  - [ ] Define `ServerNodeClusterSpec`: `Replicas int32`, `Image string`, `StorageSize resource.Quantity`
-  - [ ] Define `ServerNodeClusterStatus`: `ReadyReplicas int32`, `Phase string`
-  - [ ] `make manifests generate` — confirm CRD YAML + deepcopy generated
-  - [ ] `make build` — confirm binary compiles
+  - [x] `kubebuilder init --domain=yourdomain.dev --repo=github.com/you/servernode-operator`
+  - [x] `kubebuilder create api --group apps --version v1alpha1 --kind ServerNodeCluster --resource --controller`
+  - [x] Define `ServerNodeClusterSpec`: `Replicas int32`, `Image string`, `StorageSize resource.Quantity`
+  - [x] Define `ServerNodeClusterStatus`: `ReadyReplicas int32`, `Phase string`
+  - [x] `make manifests generate` — confirm CRD YAML + deepcopy generated
+  - [x] `make build` — confirm binary compiles
 - Done when: `make build` succeeds, `config/crd/bases/*.yaml` generated, no controller logic yet.
 
 ## Phase 1: Minimal reconcile loop — StatefulSet + headless Service [STATUS: TODO]

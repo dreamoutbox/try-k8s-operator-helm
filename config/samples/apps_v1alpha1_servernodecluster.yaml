@@ -1,0 +1,11 @@
+apiVersion: apps.yourdomain.dev/v1alpha1
+kind: ServerNodeCluster
+metadata:
+  labels:
+    app.kubernetes.io/name: try-k8s-operator-helm
+    app.kubernetes.io/managed-by: kustomize
+  name: servernodecluster-sample
+spec:
+  replicas: 3
+  image: nginx:1.27-alpine
+  storageSize: 1Gi
