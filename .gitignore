@@ -30,3 +30,4 @@ go.work
 *.kubeconfig
 
 try-k8s-operator-helm-0.1.0.tgz
+servernode-operator-0.1.0.tgz

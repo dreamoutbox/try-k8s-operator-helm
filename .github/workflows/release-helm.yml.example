@@ -1,0 +1,46 @@
+# EXAMPLE ONLY — GitHub Actions ignores files that do not end in .yml or .yaml.
+#
+# To enable this workflow later:
+#   1. Update chart/values.yaml (image.repository / image.tag) to point to your GHCR image.
+#   2. Bump chart/Chart.yaml version for each release.
+#   3. Rename this file to .github/workflows/release-helm.yml.
+#   4. Optionally swap `workflow_dispatch` for the `push.tags` trigger below.
+
+name: Release Helm Chart
+
+on:
+  workflow_dispatch:
+  # push:
+  #   tags:
+  #     - 'v*'
+
+permissions: {}
+
+env:
+  OCI_REGISTRY: ghcr.io
+  OCI_NAMESPACE: dreamoutbox/charts
+
+jobs:
+  push-helm-chart:
+    name: Package and push Helm chart to GHCR (OCI)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+
+      - name: Set up Helm
+        uses: azure/setup-helm@v5
+
+      - name: Lint, package, and push chart to GHCR
+        env:
+          CHART_DIR: chart
+          OCI_REGISTRY: ${{ env.OCI_REGISTRY }}
+          OCI_NAMESPACE: ${{ env.OCI_NAMESPACE }}
+          REGISTRY_USERNAME: ${{ github.actor }}
+          REGISTRY_PASSWORD: ${{ secrets.GITHUB_TOKEN }}
+        run: ./scripts/push-helm-oci.sh
