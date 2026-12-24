@@ -17,6 +17,7 @@ limitations under the License.
 package v1alpha1
 
 // ClusterPhase represents the high-level lifecycle state of a ServerNodeCluster.
+// +kubebuilder:validation:Enum=Pending;Running;Degraded
 type ClusterPhase string
 
 const (

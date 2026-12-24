@@ -39,12 +39,12 @@ treats it as an opaque container image unless you tell me otherwise.
   - [x] Add a `Ready` condition (metav1.Condition) to status for `kubectl get` / `kubectl describe` visibility
 - Done when: manually editing the StatefulSet (e.g. `kubectl scale`) is reverted by the controller within one reconcile; `kubectl get serverodecluster` shows phase.
 
-## Phase 3: Validation + safety rails [STATUS: TODO]
+## Phase 3: Validation + safety rails [STATUS: DONE]
 - Goal: Bad specs are rejected early instead of producing broken StatefulSets.
 - Tasks:
-  - [ ] CRD OpenAPI validation markers (`+kubebuilder:validation:Minimum=1` on Replicas, etc.)
-  - [ ] Optional: webhook for defaulting (`+kubebuilder:default`) — skip validating webhook unless you want the extra complexity
-  - [ ] Guard against scale-to-zero / negative replicas in reconciler as a second layer
+  - [x] CRD OpenAPI validation markers (`+kubebuilder:validation:Minimum=1` on Replicas, etc.)
+  - [x] Optional: webhook for defaulting (`+kubebuilder:default`) — skip validating webhook unless you want the extra complexity
+  - [x] Guard against scale-to-zero / negative replicas in reconciler as a second layer
 - Done when: `kubectl apply` of an invalid CR (e.g. replicas: -1) is rejected by the API server.
 
 ## Phase 4: Helm chart for the operator itself [STATUS: TODO]

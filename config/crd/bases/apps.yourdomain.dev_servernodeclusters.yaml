@@ -54,24 +54,29 @@ spec:
             properties:
               image:
                 description: Image is the container image for each server-node pod.
+                minLength: 1
                 type: string
               replicas:
+                default: 1
                 description: Replicas is the desired number of server-node pods in
                   the cluster.
                 format: int32
+                minimum: 1
                 type: integer
               storageSize:
                 anyOf:
                 - type: integer
                 - type: string
+                default: 1Gi
                 description: StorageSize is the persistent volume claim size requested
                   per server-node pod.
                 pattern: ^(\+|-)?(([0-9]+(\.[0-9]*)?)|(\.[0-9]+))(([KMGTPE]i)|[numkMGTPE]|([eE](\+|-)?(([0-9]+(\.[0-9]*)?)|(\.[0-9]+))))?$
                 x-kubernetes-int-or-string: true
+                x-kubernetes-validations:
+                - message: storageSize must be greater than 0
+                  rule: quantity(self).isGreaterThan(quantity('0'))
             required:
             - image
-            - replicas
-            - storageSize
             type: object
           status:
             description: status defines the observed state of ServerNodeCluster
@@ -140,6 +145,10 @@ spec:
               phase:
                 description: Phase is a high-level summary of the cluster lifecycle
                   state.
+                enum:
+                - Pending
+                - Running
+                - Degraded
                 type: string
               readyReplicas:
                 description: ReadyReplicas is the number of server-node pods currently

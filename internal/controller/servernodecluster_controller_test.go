@@ -28,8 +28,10 @@ import (
 	apimeta "k8s.io/apimachinery/pkg/api/meta"
 	"k8s.io/apimachinery/pkg/api/resource"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
+	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
 	"k8s.io/apimachinery/pkg/runtime/schema"
 	"k8s.io/apimachinery/pkg/types"
+	"sigs.k8s.io/controller-runtime/pkg/client/fake"
 	"sigs.k8s.io/controller-runtime/pkg/reconcile"
 
 	appsv1alpha1 "github.com/you/servernode-operator/api/v1alpha1"
@@ -226,6 +228,133 @@ var _ = Describe("ServerNodeCluster Controller", func() {
 			res, err = handleReconcileError(ctx, hardErr, "reconcile StatefulSet", resourceName)
 			Expect(err).To(MatchError(hardErr))
 			Expect(res.RequeueAfter).To(BeZero())
+		})
+	})
+
+	Context("When validating ServerNodeCluster specs", func() {
+		const resourceNamespace = "default"
+		ctx := context.Background()
+
+		It("rejects negative replicas, zero replicas, empty image, and non-positive storageSize at the API server", func() {
+			invalidCases := []struct {
+				name string
+				spec appsv1alpha1.ServerNodeClusterSpec
+			}{
+				{
+					name: "invalid-negative-replicas",
+					spec: appsv1alpha1.ServerNodeClusterSpec{
+						Replicas:    -1,
+						Image:       "nginx:1.27-alpine",
+						StorageSize: resource.MustParse("1Gi"),
+					},
+				},
+				{
+					name: "invalid-zero-replicas",
+					spec: appsv1alpha1.ServerNodeClusterSpec{
+						Replicas:    0,
+						Image:       "nginx:1.27-alpine",
+						StorageSize: resource.MustParse("1Gi"),
+					},
+				},
+				{
+					name: "invalid-empty-image",
+					spec: appsv1alpha1.ServerNodeClusterSpec{
+						Replicas:    1,
+						Image:       "",
+						StorageSize: resource.MustParse("1Gi"),
+					},
+				},
+				{
+					name: "invalid-zero-storage",
+					spec: appsv1alpha1.ServerNodeClusterSpec{
+						Replicas:    1,
+						Image:       "nginx:1.27-alpine",
+						StorageSize: resource.MustParse("0"),
+					},
+				},
+			}
+
+			for _, tc := range invalidCases {
+				cr := &appsv1alpha1.ServerNodeCluster{
+					ObjectMeta: metav1.ObjectMeta{
+						Name:      tc.name,
+						Namespace: resourceNamespace,
+					},
+					Spec: tc.spec,
+				}
+				err := k8sClient.Create(ctx, cr)
+				Expect(apierrors.IsInvalid(err)).To(BeTrue(), "expected API server to reject %s, got %v", tc.name, err)
+			}
+		})
+
+		It("applies CRD OpenAPI defaults when replicas and storageSize are omitted", func() {
+			obj := &unstructured.Unstructured{
+				Object: map[string]any{
+					"apiVersion": "apps.yourdomain.dev/v1alpha1",
+					"kind":       "ServerNodeCluster",
+					"metadata": map[string]any{
+						"name":      "defaulted-cluster",
+						"namespace": resourceNamespace,
+					},
+					"spec": map[string]any{
+						"image": "nginx:1.27-alpine",
+					},
+				},
+			}
+			Expect(k8sClient.Create(ctx, obj)).To(Succeed())
+			DeferCleanup(func() {
+				_ = k8sClient.Delete(ctx, obj)
+			})
+
+			created := &appsv1alpha1.ServerNodeCluster{}
+			Expect(k8sClient.Get(ctx, types.NamespacedName{
+				Name:      "defaulted-cluster",
+				Namespace: resourceNamespace,
+			}, created)).To(Succeed())
+			Expect(created.Spec.Replicas).To(Equal(int32(1)))
+			Expect(created.Spec.StorageSize).To(Equal(resource.MustParse("1Gi")))
+		})
+
+		It("guards against zero or negative replicas in the reconciler as a second layer", func() {
+			invalidCluster := &appsv1alpha1.ServerNodeCluster{
+				ObjectMeta: metav1.ObjectMeta{
+					Name:       "bypassed-cluster",
+					Namespace:  resourceNamespace,
+					Generation: 1,
+				},
+				Spec: appsv1alpha1.ServerNodeClusterSpec{
+					Replicas:    0,
+					Image:       "nginx:1.27-alpine",
+					StorageSize: resource.MustParse("1Gi"),
+				},
+			}
+
+			fakeClient := fake.NewClientBuilder().
+				WithScheme(k8sClient.Scheme()).
+				WithStatusSubresource(invalidCluster).
+				WithObjects(invalidCluster).
+				Build()
+
+			reconciler := &ServerNodeClusterReconciler{
+				Client: fakeClient,
+				Scheme: k8sClient.Scheme(),
+			}
+
+			key := types.NamespacedName{Name: invalidCluster.Name, Namespace: resourceNamespace}
+			res, err := reconciler.Reconcile(ctx, reconcile.Request{NamespacedName: key})
+			Expect(err).NotTo(HaveOccurred())
+			Expect(res.RequeueAfter).To(BeZero())
+
+			sts := &appsv1.StatefulSet{}
+			Expect(apierrors.IsNotFound(fakeClient.Get(ctx, key, sts))).To(BeTrue())
+
+			updated := &appsv1alpha1.ServerNodeCluster{}
+			Expect(fakeClient.Get(ctx, key, updated)).To(Succeed())
+			Expect(updated.Status.Phase).To(Equal(appsv1alpha1.ClusterPhaseDegraded))
+			readyCond := apimeta.FindStatusCondition(updated.Status.Conditions, conditionTypeReady)
+			Expect(readyCond).NotTo(BeNil())
+			Expect(readyCond.Status).To(Equal(metav1.ConditionFalse))
+			Expect(readyCond.Reason).To(Equal(conditionReasonInvalidSpec))
 		})
 	})
 })

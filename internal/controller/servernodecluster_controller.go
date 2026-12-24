@@ -19,6 +19,7 @@ package controller
 import (
 	"context"
 	"fmt"
+	"strings"
 	"time"
 
 	appsv1 "k8s.io/api/apps/v1"
@@ -56,6 +57,9 @@ const (
 	conditionReasonAllReplicasReady = "AllReplicasReady"
 	conditionReasonReplicasPending  = "ReplicasPending"
 	conditionReasonReplicasDegraded = "ReplicasDegraded"
+	conditionReasonInvalidSpec      = "InvalidSpec"
+
+	minReplicas = int32(1)
 
 	transientErrorRequeueAfter = 5 * time.Second
 )
@@ -93,6 +97,15 @@ func (r *ServerNodeClusterReconciler) Reconcile(ctx context.Context, req ctrl.Re
 		return handleReconcileError(ctx, err, "fetch ServerNodeCluster", req.Name)
 	}
 
+	if err := validateClusterSpec(cluster.Spec); err != nil {
+		logf.FromContext(ctx).Info("Rejecting invalid ServerNodeCluster spec; skipping workload reconciliation",
+			"name", cluster.Name, "reason", err.Error())
+		if statusErr := r.syncInvalidSpecStatus(ctx, cluster, err); statusErr != nil {
+			return handleReconcileError(ctx, statusErr, "update invalid spec status", cluster.Name)
+		}
+		return ctrl.Result{}, nil
+	}
+
 	if err := r.reconcileHeadlessService(ctx, cluster); err != nil {
 		return handleReconcileError(ctx, err, "reconcile headless Service", cluster.Name)
 	}
@@ -107,6 +120,61 @@ func (r *ServerNodeClusterReconciler) Reconcile(ctx context.Context, req ctrl.Re
 	}
 
 	return ctrl.Result{}, nil
+}
+
+// validateClusterSpec enforces safety rails inside the reconciler as a second layer
+// behind CRD OpenAPI validation (for example, guarding against zero or negative replicas).
+//
+// Parameters:
+//   - spec: ServerNodeClusterSpec to validate.
+//
+// Example:
+//
+//	if err := validateClusterSpec(cluster.Spec); err != nil { ... }
+func validateClusterSpec(spec appsv1alpha1.ServerNodeClusterSpec) error {
+	if spec.Replicas < minReplicas {
+		return fmt.Errorf("spec.replicas must be at least %d, got %d", minReplicas, spec.Replicas)
+	}
+	if strings.TrimSpace(spec.Image) == "" {
+		return fmt.Errorf("spec.image must not be empty")
+	}
+	if spec.StorageSize.Sign() <= 0 {
+		return fmt.Errorf("spec.storageSize must be greater than 0, got %s", spec.StorageSize.String())
+	}
+	return nil
+}
+
+// syncInvalidSpecStatus records a Degraded phase and InvalidSpec Ready condition
+// when the reconciler's safety guard rejects a cluster spec.
+//
+// Parameters:
+//   - ctx: request-scoped context.
+//   - cluster: ServerNodeCluster whose status is updated when changed.
+//   - validationErr: validation error describing why the spec was rejected.
+//
+// Example:
+//
+//	err := r.syncInvalidSpecStatus(ctx, cluster, validationErr)
+func (r *ServerNodeClusterReconciler) syncInvalidSpecStatus(
+	ctx context.Context,
+	cluster *appsv1alpha1.ServerNodeCluster,
+	validationErr error,
+) error {
+	previousStatus := cluster.Status.DeepCopy()
+
+	cluster.Status.Phase = appsv1alpha1.ClusterPhaseDegraded
+	apimeta.SetStatusCondition(&cluster.Status.Conditions, metav1.Condition{
+		Type:               conditionTypeReady,
+		Status:             metav1.ConditionFalse,
+		ObservedGeneration: cluster.Generation,
+		Reason:             conditionReasonInvalidSpec,
+		Message:            validationErr.Error(),
+	})
+
+	if equality.Semantic.DeepEqual(*previousStatus, cluster.Status) {
+		return nil
+	}
+	return r.Status().Update(ctx, cluster)
 }
 
 // handleReconcileError returns a timed requeue for transient API errors (e.g. optimistic

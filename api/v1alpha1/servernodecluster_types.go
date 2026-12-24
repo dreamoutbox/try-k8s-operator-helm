@@ -28,13 +28,21 @@ import (
 // ServerNodeClusterSpec defines the desired state of ServerNodeCluster.
 type ServerNodeClusterSpec struct {
 	// Replicas is the desired number of server-node pods in the cluster.
+	// +kubebuilder:validation:Minimum=1
+	// +kubebuilder:default=1
+	// +optional
 	Replicas int32 `json:"replicas"`
 
 	// Image is the container image for each server-node pod.
+	// +kubebuilder:validation:MinLength=1
+	// +kubebuilder:validation:Required
 	Image string `json:"image"`
 
 	// StorageSize is the persistent volume claim size requested per server-node pod.
-	StorageSize resource.Quantity `json:"storageSize"`
+	// +kubebuilder:default="1Gi"
+	// +kubebuilder:validation:XValidation:rule="quantity(self).isGreaterThan(quantity('0'))",message="storageSize must be greater than 0"
+	// +optional
+	StorageSize resource.Quantity `json:"storageSize,omitempty"`
 }
 
 // ServerNodeClusterStatus defines the observed state of ServerNodeCluster.
