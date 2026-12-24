@@ -30,13 +30,13 @@ treats it as an opaque container image unless you tell me otherwise.
   - [x] Add RBAC markers (`+kubebuilder:rbac`) for statefulsets, services, pods/status
 - Done when: `kubectl apply` of a sample CR on Kind produces a running StatefulSet; `kubectl delete` of the CR cascades to StatefulSet + Service.
 
-## Phase 2: Status reporting + basic requeue/retry [STATUS: TODO]
+## Phase 2: Status reporting + basic requeue/retry [STATUS: DONE]
 - Goal: Reconciler is idempotent and self-corrects on drift (e.g. manual `kubectl scale`).
 - Tasks:
-  - [ ] Detect spec/actual drift (replica count, image) and patch StatefulSet
-  - [ ] Set `.status.phase` (`Pending` / `Running` / `Degraded`) based on ready vs desired replicas
-  - [ ] Requeue with backoff on transient errors (`ctrl.Result{RequeueAfter: ...}`)
-  - [ ] Add a `Ready` condition (metav1.Condition) to status for `kubectl get` / `kubectl describe` visibility
+  - [x] Detect spec/actual drift (replica count, image) and patch StatefulSet
+  - [x] Set `.status.phase` (`Pending` / `Running` / `Degraded`) based on ready vs desired replicas
+  - [x] Requeue with backoff on transient errors (`ctrl.Result{RequeueAfter: ...}`)
+  - [x] Add a `Ready` condition (metav1.Condition) to status for `kubectl get` / `kubectl describe` visibility
 - Done when: manually editing the StatefulSet (e.g. `kubectl scale`) is reverted by the controller within one reconcile; `kubectl get serverodecluster` shows phase.
 
 ## Phase 3: Validation + safety rails [STATUS: TODO]

@@ -18,10 +18,14 @@ package controller
 
 import (
 	"context"
+	"fmt"
+	"time"
 
 	appsv1 "k8s.io/api/apps/v1"
 	corev1 "k8s.io/api/core/v1"
+	"k8s.io/apimachinery/pkg/api/equality"
 	apierrors "k8s.io/apimachinery/pkg/api/errors"
+	apimeta "k8s.io/apimachinery/pkg/api/meta"
 	"k8s.io/apimachinery/pkg/api/resource"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/runtime"
@@ -47,6 +51,13 @@ const (
 	dataMountPath   = "/var/lib/servernode"
 	servicePortName = "server"
 	servicePort     = int32(80)
+
+	conditionTypeReady              = "Ready"
+	conditionReasonAllReplicasReady = "AllReplicasReady"
+	conditionReasonReplicasPending  = "ReplicasPending"
+	conditionReasonReplicasDegraded = "ReplicasDegraded"
+
+	transientErrorRequeueAfter = 5 * time.Second
 )
 
 // ServerNodeClusterReconciler reconciles a ServerNodeCluster object.
@@ -74,33 +85,74 @@ type ServerNodeClusterReconciler struct {
 //
 //	res, err := reconciler.Reconcile(ctx, ctrl.Request{NamespacedName: key})
 func (r *ServerNodeClusterReconciler) Reconcile(ctx context.Context, req ctrl.Request) (ctrl.Result, error) {
-	logger := logf.FromContext(ctx)
-
 	cluster := &appsv1alpha1.ServerNodeCluster{}
 	if err := r.Get(ctx, req.NamespacedName, cluster); err != nil {
 		if apierrors.IsNotFound(err) {
 			return ctrl.Result{}, nil
 		}
-		return ctrl.Result{}, err
+		return handleReconcileError(ctx, err, "fetch ServerNodeCluster", req.Name)
 	}
 
 	if err := r.reconcileHeadlessService(ctx, cluster); err != nil {
-		logger.Error(err, "Failed to reconcile headless Service", "name", cluster.Name)
-		return ctrl.Result{}, err
+		return handleReconcileError(ctx, err, "reconcile headless Service", cluster.Name)
 	}
 
 	sts, err := r.reconcileStatefulSet(ctx, cluster)
 	if err != nil {
-		logger.Error(err, "Failed to reconcile StatefulSet", "name", cluster.Name)
-		return ctrl.Result{}, err
+		return handleReconcileError(ctx, err, "reconcile StatefulSet", cluster.Name)
 	}
 
 	if err := r.syncStatus(ctx, cluster, sts); err != nil {
-		logger.Error(err, "Failed to update ServerNodeCluster status", "name", cluster.Name)
-		return ctrl.Result{}, err
+		return handleReconcileError(ctx, err, "update ServerNodeCluster status", cluster.Name)
 	}
 
 	return ctrl.Result{}, nil
+}
+
+// handleReconcileError returns a timed requeue for transient API errors (e.g. optimistic
+// lock conflicts or rate limiting) and delegates non-transient errors to controller-runtime's
+// exponential backoff workqueue.
+//
+// Parameters:
+//   - ctx: request-scoped context carrying structured logger.
+//   - err: error returned by a reconcile step.
+//   - step: human-readable name of the failed step.
+//   - clusterName: name of the ServerNodeCluster being reconciled.
+//
+// Example:
+//
+//	return handleReconcileError(ctx, err, "reconcile StatefulSet", cluster.Name)
+func handleReconcileError(
+	ctx context.Context,
+	err error,
+	step string,
+	clusterName string,
+) (ctrl.Result, error) {
+	logger := logf.FromContext(ctx)
+	if isTransientError(err) {
+		logger.Info("Transient error during reconciliation; requeuing",
+			"step", step, "name", clusterName, "requeueAfter", transientErrorRequeueAfter, "error", err.Error())
+		return ctrl.Result{RequeueAfter: transientErrorRequeueAfter}, nil
+	}
+	logger.Error(err, "Failed reconciliation step", "step", step, "name", clusterName)
+	return ctrl.Result{}, err
+}
+
+// isTransientError reports whether err is a retryable Kubernetes API error that should
+// trigger a short requeue rather than surfacing as a hard reconcile failure.
+//
+// Parameters:
+//   - err: error to classify.
+//
+// Example:
+//
+//	if isTransientError(err) { ... }
+func isTransientError(err error) bool {
+	return apierrors.IsConflict(err) ||
+		apierrors.IsServerTimeout(err) ||
+		apierrors.IsTimeout(err) ||
+		apierrors.IsTooManyRequests(err) ||
+		apierrors.IsServiceUnavailable(err)
 }
 
 // reconcileHeadlessService creates or updates the headless Service providing stable
@@ -149,7 +201,8 @@ func (r *ServerNodeClusterReconciler) reconcileHeadlessService(
 	return nil
 }
 
-// reconcileStatefulSet creates or updates the StatefulSet backing the ServerNodeCluster.
+// reconcileStatefulSet creates or patches the StatefulSet backing the ServerNodeCluster.
+// Drift in replicas or container image is logged and corrected via strategic/merge patch.
 // Immutable fields (Selector, ServiceName, VolumeClaimTemplates) are populated only on creation.
 //
 // Parameters:
@@ -163,6 +216,7 @@ func (r *ServerNodeClusterReconciler) reconcileStatefulSet(
 	ctx context.Context,
 	cluster *appsv1alpha1.ServerNodeCluster,
 ) (*appsv1.StatefulSet, error) {
+	logger := logf.FromContext(ctx)
 	sts := &appsv1.StatefulSet{
 		ObjectMeta: metav1.ObjectMeta{
 			Name:      cluster.Name,
@@ -170,7 +224,19 @@ func (r *ServerNodeClusterReconciler) reconcileStatefulSet(
 		},
 	}
 
-	op, err := controllerutil.CreateOrUpdate(ctx, r.Client, sts, func() error {
+	op, err := controllerutil.CreateOrPatch(ctx, r.Client, sts, func() error {
+		if !sts.CreationTimestamp.IsZero() {
+			if drifted, actualReplicas, actualImage := detectStatefulSetDrift(sts, cluster); drifted {
+				logger.Info("Detected StatefulSet drift; patching back to desired spec",
+					"name", sts.Name,
+					"actualReplicas", actualReplicas,
+					"desiredReplicas", cluster.Spec.Replicas,
+					"actualImage", actualImage,
+					"desiredImage", cluster.Spec.Image,
+				)
+			}
+		}
+
 		labels := commonLabels(cluster.Name)
 		replicas := cluster.Spec.Replicas
 
@@ -195,11 +261,40 @@ func (r *ServerNodeClusterReconciler) reconcileStatefulSet(
 		return nil, err
 	}
 
-	logf.FromContext(ctx).Info("Reconciled StatefulSet", "name", sts.Name, "operation", op)
+	logger.Info("Reconciled StatefulSet", "name", sts.Name, "operation", op)
 	return sts, nil
 }
 
-// syncStatus mirrors observed StatefulSet readiness onto the ServerNodeCluster status subresource.
+// detectStatefulSetDrift reports whether the live StatefulSet diverges from the desired
+// replica count or container image declared on the ServerNodeCluster.
+//
+// Parameters:
+//   - sts: observed StatefulSet fetched from the cluster.
+//   - cluster: desired ServerNodeCluster spec.
+//
+// Example:
+//
+//	drifted, actualReplicas, actualImage := detectStatefulSetDrift(sts, cluster)
+func detectStatefulSetDrift(
+	sts *appsv1.StatefulSet,
+	cluster *appsv1alpha1.ServerNodeCluster,
+) (bool, int32, string) {
+	var actualReplicas int32
+	if sts.Spec.Replicas != nil {
+		actualReplicas = *sts.Spec.Replicas
+	}
+
+	var actualImage string
+	if len(sts.Spec.Template.Spec.Containers) > 0 {
+		actualImage = sts.Spec.Template.Spec.Containers[0].Image
+	}
+
+	drifted := actualReplicas != cluster.Spec.Replicas || actualImage != cluster.Spec.Image
+	return drifted, actualReplicas, actualImage
+}
+
+// syncStatus computes and persists ReadyReplicas, Phase, and the Ready condition onto
+// the ServerNodeCluster status subresource when any field changes.
 //
 // Parameters:
 //   - ctx: request-scoped context.
@@ -214,15 +309,98 @@ func (r *ServerNodeClusterReconciler) syncStatus(
 	cluster *appsv1alpha1.ServerNodeCluster,
 	sts *appsv1.StatefulSet,
 ) error {
-	if cluster.Status.ReadyReplicas == sts.Status.ReadyReplicas {
+	previousStatus := cluster.Status.DeepCopy()
+
+	readyReplicas := sts.Status.ReadyReplicas
+	desiredReplicas := cluster.Spec.Replicas
+	phase := deriveClusterPhase(cluster.Status.Phase, readyReplicas, desiredReplicas)
+
+	cluster.Status.ReadyReplicas = readyReplicas
+	cluster.Status.Phase = phase
+	apimeta.SetStatusCondition(
+		&cluster.Status.Conditions,
+		buildReadyCondition(cluster.Generation, phase, readyReplicas, desiredReplicas),
+	)
+
+	if equality.Semantic.DeepEqual(*previousStatus, cluster.Status) {
 		return nil
 	}
-	cluster.Status.ReadyReplicas = sts.Status.ReadyReplicas
 	return r.Status().Update(ctx, cluster)
 }
 
+// deriveClusterPhase determines the ClusterPhase from observed ready vs desired replicas
+// and the previously recorded phase so initial startup is Pending while subsequent drops
+// in readiness report Degraded.
+//
+// Parameters:
+//   - previousPhase: last persisted phase on the CR (empty on first reconcile).
+//   - readyReplicas: StatefulSet.Status.ReadyReplicas.
+//   - desiredReplicas: ServerNodeCluster.Spec.Replicas.
+//
+// Example:
+//
+//	phase := deriveClusterPhase(cluster.Status.Phase, 2, 3)
+func deriveClusterPhase(
+	previousPhase appsv1alpha1.ClusterPhase,
+	readyReplicas int32,
+	desiredReplicas int32,
+) appsv1alpha1.ClusterPhase {
+	if desiredReplicas > 0 && readyReplicas >= desiredReplicas {
+		return appsv1alpha1.ClusterPhaseRunning
+	}
+	if readyReplicas == 0 && (previousPhase == "" || previousPhase == appsv1alpha1.ClusterPhasePending) {
+		return appsv1alpha1.ClusterPhasePending
+	}
+	return appsv1alpha1.ClusterPhaseDegraded
+}
+
+// buildReadyCondition constructs the Ready metav1.Condition matching the computed phase.
+//
+// Parameters:
+//   - generation: metadata.generation of the ServerNodeCluster.
+//   - phase: derived ClusterPhase.
+//   - readyReplicas: observed ready pod count.
+//   - desiredReplicas: desired replica count.
+//
+// Example:
+//
+//	cond := buildReadyCondition(cluster.Generation, appsv1alpha1.ClusterPhaseRunning, 3, 3)
+func buildReadyCondition(
+	generation int64,
+	phase appsv1alpha1.ClusterPhase,
+	readyReplicas int32,
+	desiredReplicas int32,
+) metav1.Condition {
+	switch phase {
+	case appsv1alpha1.ClusterPhaseRunning:
+		return metav1.Condition{
+			Type:               conditionTypeReady,
+			Status:             metav1.ConditionTrue,
+			ObservedGeneration: generation,
+			Reason:             conditionReasonAllReplicasReady,
+			Message:            fmt.Sprintf("All %d/%d replicas are ready", readyReplicas, desiredReplicas),
+		}
+	case appsv1alpha1.ClusterPhasePending:
+		return metav1.Condition{
+			Type:               conditionTypeReady,
+			Status:             metav1.ConditionFalse,
+			ObservedGeneration: generation,
+			Reason:             conditionReasonReplicasPending,
+			Message:            fmt.Sprintf("Waiting for replicas to become ready (%d/%d)", readyReplicas, desiredReplicas),
+		}
+	default:
+		return metav1.Condition{
+			Type:               conditionTypeReady,
+			Status:             metav1.ConditionFalse,
+			ObservedGeneration: generation,
+			Reason:             conditionReasonReplicasDegraded,
+			Message:            fmt.Sprintf("Cluster degraded: %d/%d replicas ready", readyReplicas, desiredReplicas),
+		}
+	}
+}
+
 // applyPodTemplateSpec updates the StatefulSet's pod template labels and primary container
-// while preserving API-server-defaulted fields so CreateOrUpdate stays idempotent.
+// while preserving API-server-defaulted fields so CreateOrPatch stays idempotent.
 //
 // Parameters:
 //   - sts: target StatefulSet to mutate.

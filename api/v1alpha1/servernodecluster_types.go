@@ -45,7 +45,7 @@ type ServerNodeClusterStatus struct {
 
 	// Phase is a high-level summary of the cluster lifecycle state.
 	// +optional
-	Phase string `json:"phase,omitempty"`
+	Phase ClusterPhase `json:"phase,omitempty"`
 
 	// Conditions represent the current state of the ServerNodeCluster resource.
 	// +listType=map
@@ -56,6 +56,10 @@ type ServerNodeClusterStatus struct {
 
 // +kubebuilder:object:root=true
 // +kubebuilder:subresource:status
+// +kubebuilder:printcolumn:name="Replicas",type="integer",JSONPath=".spec.replicas"
+// +kubebuilder:printcolumn:name="Ready",type="integer",JSONPath=".status.readyReplicas"
+// +kubebuilder:printcolumn:name="Phase",type="string",JSONPath=".status.phase"
+// +kubebuilder:printcolumn:name="Age",type="date",JSONPath=".metadata.creationTimestamp"
 
 // ServerNodeCluster is the Schema for the servernodeclusters API
 type ServerNodeCluster struct {
