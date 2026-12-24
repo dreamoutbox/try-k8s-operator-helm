@@ -58,14 +58,14 @@ treats it as an opaque container image unless you tell me otherwise.
   - [x] `helm lint` and `helm template` to sanity-check rendered output
 - Done when: `helm install servernode-operator ./chart` on Kind brings up the operator pod and CRDs; operator logs show it started its manager.
 
-## Phase 5: End-to-end smoke test on Kind [STATUS: TODO]
+## Phase 5: End-to-end smoke test on Kind [STATUS: DONE]
 - Goal: Full loop — Helm installs operator, CR creates a working stateful cluster.
 - Tasks:
-  - [ ] `kind create cluster`, `helm install` the chart
-  - [ ] Apply a sample `ServerNodeCluster` CR, verify pods come up with stable DNS (`<pod>.<svc>.<ns>.svc.cluster.local`)
-  - [ ] Kill a pod, verify StatefulSet + operator bring it back with same identity/PVC
-  - [ ] `helm uninstall`, verify CRDs/operator gone (note: Helm does NOT delete CRDs on uninstall by default — document this)
-  - [ ] Write up a short README: install steps, sample CR, cleanup steps
+  - [x] `kind create cluster`, `helm install` the chart
+  - [x] Apply a sample `ServerNodeCluster` CR, verify pods come up with stable DNS (`<pod>.<svc>.<ns>.svc.cluster.local`)
+  - [x] Kill a pod, verify StatefulSet + operator bring it back with same identity/PVC
+  - [x] `helm uninstall`, verify CRDs/operator gone (note: Helm does NOT delete CRDs on uninstall by default — document this)
+  - [x] Write up a short README: install steps, sample CR, cleanup steps
 - Done when: fresh Kind cluster → helm install → apply CR → 3 ready replicas with stable identity, all from a documented script/README.
 
 ## Unknowns, risks, assumptions
